@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Công cụ Phân tích Đầu tư Điện Mặt Trời – Tư vấn chuyên nghiệp</title>
+<meta name="description" content="Công cụ tính toán chuyên sâu hiệu quả đầu tư điện năng lượng mặt trời cho hộ gia đình và doanh nghiệp. Áp dụng tiêu chuẩn NREL/PVsyst, biểu giá EVN mới nhất QĐ 1279/QĐ-BCT.">
+<link rel="stylesheet" href="style.css">
+  <script src="analytics.js"></script>
+</head>
+<body>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- NAVBAR — Đồng bộ style với 1pha.html / 3pha.html (nền xanh navy) -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">☀️ Công cụ phân tích hiệu quả đầu tư điện NLMT</a>
+    <div class="nav-links">
+      <a href="index.html" class="active">Trang chủ</a>
+      <a href="1pha.html">Điện 1 pha – Sinh hoạt</a>
+      <a href="3pha.html">Điện 3 pha – KD &amp; SX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- HERO MAIN — Tiêu đề + Description + 2 nút CTA (OptinMonster style) -->
+<section class="hero-main">
+  <div class="hero-main-inner">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Cập nhật theo Quyết định 1279/QĐ-BCT (09/05/2025) — Tiêu chuẩn quốc tế NREL/PVsyst
+    </div>
+    <h1 class="hero-main-title">
+      Biến mỗi ngày nắng thành <span class="hero-main-highlight">tiền tiết kiệm</span><br>
+      cho gia đình &amp; doanh nghiệp của bạn
+    </h1>
+    <p class="hero-main-desc">
+      Phân tích chuyên sâu hiệu quả đầu tư điện mặt trời chỉ trong <strong>3 phút</strong>:
+      <br>công suất hệ thống, chi phí đầu tư, dòng tiền 30 năm và <strong>13 chỉ số tài chính</strong> — đầy đủ như báo cáo của ngân hàng.
+      <br><span class="hero-main-desc-emphasis">Hoàn toàn miễn phí, không cần đăng ký, không cần cài đặt.</span>
+    </p>
+    <div class="hero-main-cta">
+      <a href="1pha.html" class="hero-cta-btn hero-cta-btn-primary">
+        <span class="hero-cta-icon">🏠</span>
+        <span class="hero-cta-text">
+          <span class="hero-cta-label">Tôi là hộ gia đình</span>
+          <span class="hero-cta-sub">Điện 1 pha – Sinh hoạt</span>
+        </span>
+        <span class="hero-cta-arrow">→</span>
+      </a>
+      <a href="3pha.html" class="hero-cta-btn hero-cta-btn-accent">
+        <span class="hero-cta-icon">🏭</span>
+        <span class="hero-cta-text">
+          <span class="hero-cta-label">Tôi là doanh nghiệp</span>
+          <span class="hero-cta-sub">Điện 3 pha – KD &amp; SX</span>
+        </span>
+        <span class="hero-cta-arrow">→</span>
+      </a>
+    </div>
+    <div class="hero-trust-badges">
+      <span class="trust-badge">✅ <strong>Được nhiều đối tác đánh giá hiệu quả thực tế</strong></span>
+      <span class="trust-badge">⏱️ Phân tích trong <strong>3 phút</strong></span>
+      <span class="trust-badge">🔒 Dữ liệu <strong>không lưu trữ</strong></span>
+      <span class="trust-badge">📊 Báo cáo <strong>PDF chuyên nghiệp</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- BENEFITS GRID — Các lợi ích KH nhận được (icon + label như OptinMonster) -->
+<section class="benefits-section" id="features">
+  <div class="benefits-inner">
+    <div class="benefits-header">
+      <h2 class="benefits-title">Lợi ích bạn nhận được</h2>
+      <p class="benefits-subtitle">7 tính năng phân tích chuyên sâu — từ tư vấn công suất đến mô phỏng dòng tiền 30 năm.</p>
+    </div>
+
+    <div class="benefits-grid">
+
+      <!-- 1. Tư vấn công suất hệ thống -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <circle cx="32" cy="32" r="14" fill="none" stroke="#f59e0b" stroke-width="3"/>
+            <g stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round">
+              <line x1="32" y1="6" x2="32" y2="13"/>
+              <line x1="32" y1="51" x2="32" y2="58"/>
+              <line x1="6" y1="32" x2="13" y2="32"/>
+              <line x1="51" y1="32" x2="58" y2="32"/>
+              <line x1="14" y1="14" x2="19" y2="19"/>
+              <line x1="45" y1="45" x2="50" y2="50"/>
+              <line x1="50" y1="14" x2="45" y2="19"/>
+              <line x1="19" y1="45" x2="14" y2="50"/>
+            </g>
+          </svg>
+        </div>
+        <div class="benefit-label">Tư vấn công suất</div>
+        <div class="benefit-desc">DC, AC, số tấm pin tối ưu</div>
+      </div>
+
+      <!-- 2. Phân tích chi phí 2 kịch bản -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <rect x="10" y="18" width="20" height="32" rx="2" fill="#1e3a5f"/>
+            <rect x="34" y="10" width="20" height="40" rx="2" fill="#f59e0b"/>
+            <line x1="6" y1="56" x2="58" y2="56" stroke="#1e3a5f" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="20" y="38" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">KP</text>
+            <text x="44" y="34" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">CP</text>
+          </svg>
+        </div>
+        <div class="benefit-label">Phân tích chi phí</div>
+        <div class="benefit-desc">2 kịch bản: Có pin / Không pin</div>
+      </div>
+
+      <!-- 3. Dòng tiền 30 năm -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <polyline points="6,52 16,42 24,46 34,28 44,22 56,12" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="56" cy="12" r="4" fill="#16a34a"/>
+            <line x1="6" y1="56" x2="58" y2="56" stroke="#1e3a5f" stroke-width="2" stroke-linecap="round"/>
+            <line x1="6" y1="6" x2="6" y2="58" stroke="#1e3a5f" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="benefit-label">Dòng tiền 30 năm</div>
+        <div class="benefit-desc">Mô phỏng từng năm chi tiết</div>
+      </div>
+
+      <!-- 4. 13 chỉ số tài chính -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <rect x="8" y="8" width="48" height="48" rx="4" fill="none" stroke="#1e3a5f" stroke-width="2.5"/>
+            <line x1="32" y1="8" x2="32" y2="56" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <line x1="8" y1="32" x2="56" y2="32" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="20" y="24" fill="#dc2626" font-size="9" font-weight="bold" text-anchor="middle">ROI</text>
+            <text x="44" y="24" fill="#16a34a" font-size="9" font-weight="bold" text-anchor="middle">IRR</text>
+            <text x="20" y="46" fill="#f59e0b" font-size="9" font-weight="bold" text-anchor="middle">NPV</text>
+            <text x="44" y="46" fill="#8b5cf6" font-size="9" font-weight="bold" text-anchor="middle">BCR</text>
+          </svg>
+        </div>
+        <div class="benefit-label">13 chỉ số tài chính</div>
+        <div class="benefit-desc">ROI, IRR, NPV, BCR, LCOE…</div>
+      </div>
+
+      <!-- 5. Biểu giá EVN cập nhật -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <rect x="10" y="10" width="44" height="44" rx="3" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="14" y1="22" x2="50" y2="22" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="14" y="26" width="20" height="3" fill="#1e3a5f"/>
+            <rect x="14" y="32" width="32" height="3" fill="#1e3a5f"/>
+            <rect x="14" y="38" width="24" height="3" fill="#1e3a5f"/>
+            <rect x="14" y="44" width="28" height="3" fill="#dc2626"/>
+            <text x="32" y="20" fill="#1e3a5f" font-size="6" font-weight="bold" text-anchor="middle">EVN 2025</text>
+          </svg>
+        </div>
+        <div class="benefit-label">Biểu giá EVN mới nhất</div>
+        <div class="benefit-desc">QĐ 1279/QĐ-BCT 09/5/2025</div>
+      </div>
+
+      <!-- 6. So sánh gửi ngân hàng -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <polygon points="32,8 54,18 54,22 10,22 10,18" fill="#1e3a5f"/>
+            <rect x="10" y="22" width="44" height="3" fill="#1e3a5f"/>
+            <rect x="14" y="26" width="4" height="22" fill="#1e3a5f"/>
+            <rect x="24" y="26" width="4" height="22" fill="#1e3a5f"/>
+            <rect x="36" y="26" width="4" height="22" fill="#1e3a5f"/>
+            <rect x="46" y="26" width="4" height="22" fill="#1e3a5f"/>
+            <rect x="8" y="50" width="48" height="4" fill="#1e3a5f"/>
+            <text x="32" y="16" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">$</text>
+          </svg>
+        </div>
+        <div class="benefit-label">So sánh gửi NH</div>
+        <div class="benefit-desc">Solar vs gửi tiết kiệm</div>
+      </div>
+
+      <!-- 7. Báo cáo PDF chuyên nghiệp -->
+      <div class="benefit-tile">
+        <div class="benefit-icon-wrap">
+          <svg viewBox="0 0 64 64" class="benefit-icon" aria-hidden="true">
+            <path d="M14 8 L40 8 L52 20 L52 56 L14 56 Z" fill="#fff" stroke="#1e3a5f" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M40 8 L40 20 L52 20" fill="none" stroke="#1e3a5f" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="20" y1="30" x2="46" y2="30" stroke="#dc2626" stroke-width="2"/>
+            <line x1="20" y1="36" x2="46" y2="36" stroke="#dc2626" stroke-width="2"/>
+            <line x1="20" y1="42" x2="38" y2="42" stroke="#dc2626" stroke-width="2"/>
+            <text x="33" y="52" fill="#dc2626" font-size="7" font-weight="bold" text-anchor="middle">PDF</text>
+          </svg>
+        </div>
+        <div class="benefit-label">Báo cáo PDF</div>
+        <div class="benefit-desc">3 mẫu chuyên nghiệp xuất ngay</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- FLOW DẪN DẮT — 4 bước đơn giản -->
+<section class="flow-section" id="about">
+  <div class="flow-inner">
+    <h2 class="flow-title">Quy trình sử dụng — 4 bước đơn giản</h2>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-num">1</div>
+        <div class="flow-step-body">
+          <div class="flow-step-title">Chọn loại điện</div>
+          <div class="flow-step-desc">1 pha sinh hoạt hoặc 3 pha kinh doanh/sản xuất</div>
+        </div>
+      </div>
+      <div class="flow-step-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">2</div>
+        <div class="flow-step-body">
+          <div class="flow-step-title">Nhập thông tin</div>
+          <div class="flow-step-desc">Hoá đơn EVN hoặc thông số mái nhà — có thể bỏ trống</div>
+        </div>
+      </div>
+      <div class="flow-step-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-step-num">3</div>
+        <div class="flow-step-body">
+          <div class="flow-step-title">Xem kết quả</div>
+          <div class="flow-step-desc">Công suất, chi phí, dòng tiền hiển thị tức thì</div>
+        </div>
+      </div>
+      <div class="flow-step-arrow">→</div>
+      <div class="flow-step flow-step-final">
+        <div class="flow-step-num">🎯</div>
+        <div class="flow-step-body">
+          <div class="flow-step-title">Báo cáo PDF</div>
+          <div class="flow-step-desc">Xuất báo cáo, đặt câu hỏi qua Zalo nếu cần</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- FINAL BIG CTA — Lựa chọn điện 1 pha hay điện 3 pha -->
+<section class="final-cta-section">
+  <div class="final-cta-inner">
+    <div class="final-cta-eyebrow">🎯 Bắt đầu ngay</div>
+    <h2 class="final-cta-title">Bạn thuộc đối tượng nào?</h2>
+    <p class="final-cta-desc">Chọn loại hình phù hợp để bắt đầu phân tích chuyên sâu hệ thống điện mặt trời của bạn.</p>
+
+    <div class="final-cta-options">
+
+      <a href="1pha.html" class="final-cta-card final-cta-card-1pha">
+        <div class="final-cta-card-icon">🏠</div>
+        <div class="final-cta-card-title">Điện 1 pha – Sinh hoạt</div>
+        <div class="final-cta-card-tag">Hộ gia đình</div>
+        <ul class="final-cta-card-list">
+          <li>✓ Biểu giá <strong>6 bậc lũy tiến</strong></li>
+          <li>✓ VAT 8% theo QĐ 1279</li>
+          <li>✓ Tối ưu hệ <strong>3–10 kWp</strong> + pin LFP</li>
+          <li>✓ So sánh có pin / không pin</li>
+        </ul>
+        <div class="final-cta-card-btn">Bắt đầu phân tích →</div>
+      </a>
+
+      <a href="3pha.html" class="final-cta-card final-cta-card-3pha">
+        <div class="final-cta-card-icon">🏭</div>
+        <div class="final-cta-card-title">Điện 3 pha – KD &amp; SX</div>
+        <div class="final-cta-card-tag">Doanh nghiệp</div>
+        <ul class="final-cta-card-list">
+          <li>✓ Biểu giá <strong>3 khung giờ</strong> (TĐ/BT/CĐ)</li>
+          <li>✓ VAT 10% theo QĐ 1279</li>
+          <li>✓ Tối ưu hệ <strong>20–500 kWp</strong> + arbitrage pin</li>
+          <li>✓ Phân tích Sweet Spot tải BT+CĐ</li>
+        </ul>
+        <div class="final-cta-card-btn">Bắt đầu phân tích →</div>
+      </a>
+
+    </div>
+
+    <div class="final-cta-or">
+      <span>HOẶC</span>
+    </div>
+
+    <div class="final-cta-zalo">
+      <div class="final-cta-zalo-text">
+        <strong>Cần tư vấn hỗ trợ thông tin?</strong> Liên hệ với admin qua Zalo
+      </div>
+      <a href="https://zalo.me/0949117989" target="_blank" rel="noopener" class="final-cta-zalo-btn">
+        <span class="final-cta-zalo-icon">Z</span>
+        Chat Zalo: 0949 117 989
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- FOOTER -->
+<footer class="footer-v2" id="contact">
+  <!-- ★ MỚI: 2 cột giới thiệu Admin + Lý do an tâm -->
+  <div class="footer-intro">
+    <div class="footer-intro-col footer-admin">
+      <h3 class="footer-intro-title">👤 Admin là ai?</h3>
+      <p>Một người theo đuổi vai trò <strong>Business Development</strong> trong lĩnh vực năng lượng, có niềm hứng thú với công nghệ và mong muốn tạo ra những công cụ <strong>đơn giản nhưng hữu ích</strong> cho anh em trong ngành.</p>
+      <p>Website này được xây dựng với tinh thần <strong>"có gì dùng nấy"</strong> — thực tế, gọn gàng, phục vụ đúng nhu cầu.</p>
+      <p class="footer-admin-greeting">💛 <em>Chúc Quý anh/chị/em có trải nghiệm hiệu quả và thoải mái khi sử dụng.</em></p>
+    </div>
+    <div class="footer-intro-col footer-trust">
+      <h3 class="footer-intro-title">🛡️ Vì sao có thể an tâm khi tham khảo?</h3>
+      <ul class="footer-trust-list">
+        <li><strong>4,333 test cases pass 100%</strong> — qua 15 test suites (E2E, regression, fuzz, adversarial...)</li>
+        <li><strong>685 ngữ cảnh panel selector</strong> đạt 100% — kiểm thử mọi tổ hợp công suất × diện tích × mode</li>
+        <li><strong>Công thức chuẩn quốc tế</strong> — NREL / PVsyst / IEA PVPS, biểu giá EVN cập nhật <strong>QĐ 1279/QĐ-BCT (5/2025)</strong></li>
+        <li><strong>Nhiều CTV và chủ nhà</strong> đã sử dụng để tính tham khảo trước khi quyết định đầu tư</li>
+      </ul>
+      <div class="footer-trust-warning">
+        ⚠️ <strong>Lưu ý:</strong> Số liệu mang tính tham khảo lý thuyết. Kết quả thực tế còn phụ thuộc vào điều kiện cụ thể của từng case (vị trí mái, bóng râm, chất lượng thi công, biến động giá điện...). Vui lòng <strong>khảo sát thực tế</strong> trước khi quyết định đầu tư.
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ MỚI: 2 dịch vụ nổi bật — Tư vấn giải pháp + Tuyển CTV -->
+  <div class="footer-services">
+    <a class="footer-service-card footer-service-consult" href="https://zalo.me/0949117989" target="_blank" rel="noopener">
+      <div class="footer-service-icon">🤝</div>
+      <div class="footer-service-body">
+        <div class="footer-service-title">Tư vấn giải pháp đầu tư</div>
+        <div class="footer-service-desc"><strong>Trả thẳng / Trả góp / Quỹ đầu tư 0 đồng (ESCO)</strong> &amp; pháp lý điện NLMT theo nhu cầu khách hàng</div>
+        <div class="footer-service-cta">
+          <span class="footer-service-zalo">Z</span>
+          <span>Chat Zalo để được tư vấn miễn phí →</span>
+        </div>
+      </div>
+    </a>
+    <a class="footer-service-card footer-service-ctv" href="https://zalo.me/0949117989" target="_blank" rel="noopener">
+      <div class="footer-service-icon">💼</div>
+      <div class="footer-service-body">
+        <div class="footer-service-title">Hợp tác Cộng Tác Viên</div>
+        <div class="footer-service-desc">Giới thiệu dự án điện mặt trời cho hộ gia đình &amp; doanh nghiệp — <strong>hoa hồng cao</strong>, chính sách rõ ràng, hỗ trợ chuyên môn 24/7</div>
+        <div class="footer-service-cta">
+          <span class="footer-service-zalo">Z</span>
+          <span>Chat Zalo để biết thêm chi tiết →</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Compact links: Công cụ + Liên hệ + Tiêu chuẩn -->
+  <div class="footer-compact">
+    <div class="footer-compact-group">
+      <span class="footer-compact-label">CÔNG CỤ</span>
+      <a href="1pha.html">🏠 Điện 1 pha – Sinh hoạt</a>
+      <a href="3pha.html">🏭 Điện 3 pha – KD &amp; SX</a>
+    </div>
+    <div class="footer-compact-group">
+      <span class="footer-compact-label">LIÊN HỆ</span>
+      <a href="tel:0949117989">📞 0949 117 989 (24/7)</a>
+      <a href="https://zalo.me/0949117989" target="_blank" rel="noopener">💬 Chat Zalo</a>
+    </div>
+    <div class="footer-compact-group">
+      <span class="footer-compact-label">TIÊU CHUẨN</span>
+      <span class="footer-compact-text">📋 QĐ 1279/QĐ-BCT (09/5/2025)</span>
+      <span class="footer-compact-text">🌐 NREL / PVsyst / IEA PVPS</span>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    © 2025 · Công cụ phân tích hiệu quả đầu tư điện NLMT · Kết quả mang tính tham khảo · Dữ liệu không lưu trữ trên server
+  </div>
+</footer>
+
+<!-- ★ FLOATING ZALO WIDGET (sticky bên phải, chỉ icon Zalo) -->
+<div class="zalo-widget" id="zalo-widget">
+  <button class="zw-toggle" id="zw-toggle" onclick="toggleZaloWidget()" title="Thu gọn / Mở rộng" aria-label="Thu gọn widget Zalo">
+    <span class="zw-toggle-icon">‹</span>
+  </button>
+  <div class="zw-content">
+    <a class="zw-btn zw-btn-zalo" href="https://zalo.me/0949117989" target="_blank" rel="noopener" title="Chat Zalo 0949 117 989">
+      <span class="zw-icon zw-icon-zalo">Z</span>
+      <span class="zw-label">Chat Zalo</span>
+      <span class="zw-phone-mini">0949 117 989</span>
+    </a>
+  </div>
+</div>
+
+<script>
+function toggleZaloWidget() {
+  var w = document.getElementById('zalo-widget');
+  if (!w) return;
+  w.classList.toggle('zw-collapsed');
+  try { localStorage.setItem('zw_collapsed', w.classList.contains('zw-collapsed') ? '1' : '0'); } catch(e) {}
+}
+(function() {
+  try {
+    var w = document.getElementById('zalo-widget');
+    if (!w) return;
+    if (localStorage.getItem('zw_collapsed') === '1') w.classList.add('zw-collapsed');
+  } catch(e) {}
+})();
+
+// ★ Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    var href = this.getAttribute('href');
+    if (href.length <= 1) return;
+    var target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>

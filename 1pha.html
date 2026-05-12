@@ -1,0 +1,3584 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Tính toán đầu tư điện mặt trời cho hộ gia đình điện 1 pha sinh hoạt. Phân tích sản lượng, tiết kiệm, dung lượng pin BESS, NPV và IRR theo biểu giá 6 bậc EVN 2025.">
+<meta name="keywords" content="solar PV, điện mặt trời, EVN 1 pha, BESS, tính toán đầu tư, NPV, IRR, payback">
+<title>Điện 1 pha Sinh hoạt – Phân tích Đầu tư Solar</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ★ FIX 2026-05: Curtailment tip styling — fallback inline nếu style.css không có */
+.curtailment-tip.curt-tip-good {
+  background: #ecfdf5 !important;
+  border-left-color: #16a34a !important;
+  color: #14532d;
+}
+.curtailment-tip.curt-tip-mid {
+  background: #fef3c7 !important;
+  border-left-color: #f59e0b !important;
+  color: #78350f;
+}
+.curtailment-tip.curt-tip-bad {
+  background: #fee2e2 !important;
+  border-left-color: #dc2626 !important;
+  color: #7f1d1d;
+}
+/* Arbitrage row spacing */
+.arb-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 10px; margin-top: 10px; }
+</style>
+  <script src="analytics.js"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E☀️%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">☀️ Công cụ phân tích hiệu quả đầu tư điện NLMT</a>
+    <div class="nav-links">
+      <a href="index.html">Trang chủ</a>
+      <a href="1pha.html" class="active">Điện 1 pha – Sinh hoạt</a>
+      <a href="3pha.html">Điện 3 pha – KD & SX</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>🏠 Điện 1 pha – Sinh hoạt</h1>
+  <p>Phân tích đầu tư điện mặt trời cho hộ gia đình. Biểu giá 6 bậc lũy tiến theo <strong>QĐ 1279/QĐ-BCT (09/5/2025)</strong>. Kết quả cập nhật trực tiếp khi bạn nhập liệu.</p>
+</div>
+
+<div class="container">
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PROGRESS STEPPER — dẫn dắt user từng bước -->
+<div class="progress-stepper">
+  <div class="ps-step active"><span class="ps-num">1</span>Nhập tiêu thụ điện</div>
+  <span class="ps-arrow">›</span>
+  <div class="ps-step"><span class="ps-num">2</span>Xem biểu giá</div>
+  <span class="ps-arrow">›</span>
+  <div class="ps-step"><span class="ps-num">3</span>Thông số hệ thống</div>
+  <span class="ps-arrow">›</span>
+  <div class="ps-step"><span class="ps-num">4</span>Chi phí</div>
+  <span class="ps-arrow">›</span>
+  <div class="ps-step"><span class="ps-num">5</span>🎯 Xem kết quả!</div>
+</div>
+
+<!-- ★ HƯỚNG DẪN NHANH theo flow -->
+<div class="quick-guide">
+  <div class="quick-guide-title">📘 <strong>Hướng dẫn 3 bước siêu đơn giản</strong></div>
+  <div class="quick-guide-steps">
+    <div class="qg-step">
+      <div class="qg-num">1</div>
+      <div class="qg-text">Nhập <strong style="color:#1d4ed8;">các ô màu xanh</strong> (ít nhất là hoá đơn điện trung bình/tháng). Ô nào chưa biết thì để trống.</div>
+    </div>
+    <div class="qg-step">
+      <div class="qg-num">2</div>
+      <div class="qg-text"><strong style="color:#ea580c;">Các ô màu cam</strong> hệ thống tự gợi ý — bạn có thể giữ nguyên hoặc nhập số khác để override.</div>
+    </div>
+    <div class="qg-step">
+      <div class="qg-num">3</div>
+      <div class="qg-text">Cuộn xuống xem <strong style="color:#dc2626;">các ô màu đỏ</strong> — đây là kết quả tính toán tự động.</div>
+    </div>
+  </div>
+</div>
+
+<!-- LEGEND — 3 màu sắc -->
+<div class="legend">
+  <div class="legend-item"><span class="legend-swatch" style="background:#eff6ff; border: 2px solid #3b82f6;"></span><span>🔵 <strong style="color:#1d4ed8;">Input</strong> – Bạn nhập vào (có thể để trống)</span></div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#fff7ed; border: 2px solid #fb923c;"></span><span>🟠 <strong style="color:#ea580c;">Vừa input vừa output</strong> – Tự động gợi ý, có thể chỉnh tay</span></div>
+  <div class="legend-item"><span class="legend-swatch" style="background:#fef2f2; border: 2px solid #dc2626;"></span><span>🔴 <strong style="color:#dc2626;">Output</strong> – Kết quả tự động tính</span></div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 1: HOÁ ĐƠN ĐIỆN — 2 CHẾ ĐỘ -->
+<div class="section">
+  <h2>1. 💡 Thông tin tiêu thụ điện sinh hoạt</h2>
+  <div class="subtitle">Chọn chế độ phù hợp với tình trạng của bạn. Hệ thống sẽ tự tính sản lượng điện dùng/tháng để tư vấn công suất solar.</div>
+
+  <!-- MODE SELECTOR: 3 chế độ -->
+  <div class="mode-selector">
+    <button class="mode-btn active" data-billmode="hoadon" onclick="setBillMode('hoadon')">
+      📄 Đã có hoá đơn điện<br>
+      <span style="font-size: 11px; font-weight: normal;">Nhập tiền điện 3 tháng gần nhất</span>
+    </button>
+    <button class="mode-btn" data-billmode="dodien" onclick="setBillMode('dodien')">
+      🔌 Chưa có hoá đơn điện<br>
+      <span style="font-size: 11px; font-weight: normal;">Nhập dòng điện đo (Ampe) + thời lượng dùng</span>
+    </button>
+    <button class="mode-btn" data-billmode="newhouse" onclick="setBillMode('newhouse')">
+      🏗️ Nhà mới xây<br>
+      <span style="font-size: 11px; font-weight: normal;">Tính theo công suất hệ thống + ước lượng tải</span>
+    </button>
+  </div>
+
+  <!-- ----- Chế độ 1: Đã có hoá đơn (giữ nguyên hiện trạng: 3 tháng, lấy TB) ----- -->
+  <div id="bill-block-hoadon">
+    <div class="grid-3">
+      <div class="field">
+        <label>Hoá đơn tháng 1 (VND) <span class="hint">tùy chọn</span></label>
+        <input type="number" id="bill1" class="input-blue" placeholder="VD: 1500000">
+      </div>
+      <div class="field">
+        <label>Hoá đơn tháng 2 (VND) <span class="hint">tùy chọn</span></label>
+        <input type="number" id="bill2" class="input-blue" placeholder="VD: 1600000">
+      </div>
+      <div class="field">
+        <label>Hoá đơn tháng 3 (VND) <span class="hint">tùy chọn</span></label>
+        <input type="number" id="bill3" class="input-blue" placeholder="VD: 1700000">
+      </div>
+    </div>
+  </div>
+
+  <!-- ----- Chế độ 2: Chưa có hoá đơn (đo dòng + thời lượng) ----- -->
+  <div id="bill-block-dodien" style="display: none;">
+    <div class="note">
+      <strong>Công thức tính (1 pha):</strong> Công suất (W) = Điện áp 220V × Dòng điện (A) × Hệ số công suất cosφ.
+      Sản lượng (kWh/ngày) = Công suất × Thời lượng ÷ 1000.
+      <br>Đo dòng điện bằng ampe kìm tại CB tổng, thời điểm tải tiêu biểu.
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>🔵 Dòng điện đo (A) <span class="hint">đo bằng ampe kìm</span></label>
+        <input type="number" id="amp1" class="input-blue" placeholder="VD: 15" step="0.1" min="0">
+      </div>
+      <div class="field">
+        <label>🔵 Giờ dùng/ngày <span class="hint">trung bình/ngày</span></label>
+        <input type="number" id="hoursUse1" class="input-blue" placeholder="VD: 8" step="0.5" min="0" max="24">
+      </div>
+      <div class="field">
+        <label>Hệ số cosφ <span class="hint">mặc định 0.9</span></label>
+        <input type="number" id="cosPhi1" class="input-blue" value="0.9" step="0.05" min="0.5" max="1">
+      </div>
+    </div>
+  </div>
+
+  <!-- ----- Chế độ 3: Nhà mới xây (tính theo công suất hệ thống + ước lượng tải) ----- -->
+  <div id="bill-block-newhouse" style="display: none;">
+    <div class="note" style="background:#eff6ff; border-left-color:#3b82f6; color:#1e40af;">
+      <strong>🏗️ Nhà mới xây:</strong> Vì chưa có hoá đơn/dữ liệu tiêu thụ, tính trên <strong>công suất hệ thống tự sản xuất</strong> + <strong>ước lượng nhu cầu tải</strong>.
+      <br>Công thức: Sản lượng/ngày = kWp × PSH × PR. Tiêu thụ/ngày = kWp × Giờ full tải (ước).
+      Tiền tiết kiệm = phần solar dùng được × đơn giá bình quân gia quyền (QĐ 1279/QĐ-BCT ngày 09/5/2025, VAT 8%).
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>⚡ Công suất gói đề xuất (<span data-term="kWp">kWp</span>) <span class="hint">nhập tay hoặc auto từ mái</span></label>
+        <input type="number" id="nh-kwp" class="input-blue" placeholder="VD: 5.0" step="0.5" min="0">
+      </div>
+      <div class="field">
+        <label>🔋 Công suất pin lưu trữ (kWh) <span class="hint">nhập 0 nếu không dùng pin</span></label>
+        <input type="number" id="nh-pinKwh" class="input-blue" placeholder="VD: 10" step="0.5" min="0" value="0">
+      </div>
+      <div class="field">
+        <label>⏱️ Giờ full tải/ngày (h) <span class="hint">gia đình VN: 3-6h</span></label>
+        <input type="number" id="nh-fullLoadHours" class="input-blue" placeholder="VD: 4" step="0.5" min="0" max="24" value="4">
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top: 12px;">
+      <div class="field">
+        <label>☀️ Tỷ lệ sáng (%) <span class="hint">mặc định 50%</span></label>
+        <input type="number" id="nh-dayRatio" class="input-blue" value="50" step="5" min="10" max="90">
+      </div>
+      <div class="field">
+        <label>🌙 Tỷ lệ chiều tối (%) <span class="hint">tự bù phần còn lại</span></label>
+        <input type="number" id="nh-nightRatio" class="input-blue" value="50" step="5" min="10" max="90" disabled style="opacity:0.7;">
+      </div>
+      <div class="field">
+        <label>💰 Đơn giá bình quân (đ/kWh) <span class="hint">auto QĐ 1279/QĐ-BCT</span></label>
+        <input type="number" id="nh-avgPrice" class="input-blue" placeholder="Auto" step="100" min="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- ----- Kết quả chung cho cả 3 chế độ ----- -->
+  <div class="grid" style="margin-top: 16px;">
+    <div class="output-card">
+      <div class="out-label" id="label-avgBill">TB hoá đơn/tháng</div>
+      <div class="out-value" id="out-avgBill">—</div>
+    </div>
+    <div class="output-card">
+      <div class="out-label">Ước tính kWh/tháng</div>
+      <div class="out-value" id="out-kwhMonth">—</div>
+      <div class="out-sub" id="out-kwhMonthSub">Tính ngược qua biểu giá 6 bậc</div>
+    </div>
+    <div class="output-card">
+      <div class="out-label">Giá điện biên (bậc cao nhất)</div>
+      <div class="out-value" id="out-marginalPrice">—</div>
+      <div class="out-sub">Solar sẽ thay thế từ bậc này</div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- ⏰ THÓI QUEN SỬ DỤNG ĐIỆN (ĐÃ GỘP VÀO SECTION 1) -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="sub-section" style="margin-top: 22px; padding-top: 18px; border-top: 2px dashed #e5e7eb;">
+    <h3 style="font-size: 16px; color: #1e3a5f; margin-bottom: 4px;">⏰ Thói quen sử dụng điện</h3>
+    <div style="font-size: 13px; color: #6b7280; margin-bottom: 12px;">
+      Ban ngày (8h–16h) <strong>solar thay thế trực tiếp</strong>, không cần pin. Ban chiều tối (16h–8h sáng) phải <strong>dùng pin lưu trữ</strong> để nạp điện solar ban ngày và xả vào ban đêm.
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label>🔵 Tỷ lệ dùng ban ngày (8–16h) <span class="hint">VD: 0.5 nghĩa là 50%</span></label>
+        <input type="number" id="dayRatio" class="input-blue" placeholder="VD: 0.5" step="0.05" min="0" max="1" value="0.5">
+      </div>
+      <div class="output-card">
+        <div class="out-label">Tỷ lệ dùng chiều tối (16h–8h)</div>
+        <div class="out-value" id="out-nightRatio">—</div>
+        <div class="out-sub">Tự động bù phần còn lại</div>
+      </div>
+    </div>
+
+    <div class="grid grid-4-cols" style="margin-top: 10px;">
+      <div class="output-card" style="background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%); border-color: #f59e0b;">
+        <div class="out-label" style="color:#92400e;">☀️ Tiêu thụ ban ngày (kWh/tháng)</div>
+        <div class="out-value" id="out-dayKwh" style="color:#d97706;">—</div>
+        <div class="out-sub" style="color:#92400e;">Solar phủ trực tiếp</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%); border-color: #f59e0b;">
+        <div class="out-label" style="color:#92400e;">☀️ Tiêu thụ ban ngày (kWh/ngày)</div>
+        <div class="out-value" id="out-dayKwhDaily" style="color:#d97706;">—</div>
+        <div class="out-sub" style="color:#92400e;">Tiêu thụ trung bình mỗi ngày</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); border-color: #6366f1;">
+        <div class="out-label" style="color:#3730a3;">🌙 Tiêu thụ chiều tối (kWh/tháng)</div>
+        <div class="out-value" id="out-nightKwh" style="color:#4338ca;">—</div>
+        <div class="out-sub" style="color:#3730a3;">Cần pin lưu trữ để phủ</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); border-color: #6366f1;">
+        <div class="out-label" style="color:#3730a3;">🌙 Tiêu thụ chiều tối (kWh/ngày)</div>
+        <div class="out-value" id="out-nightKwhDaily" style="color:#4338ca;">—</div>
+        <div class="out-sub" style="color:#3730a3;">Tiêu thụ trung bình mỗi ngày</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- 🎯 CHIẾN LƯỢC TIẾT KIỆM - BẬC 6 -->
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <div class="sub-section" style="margin-top: 22px; padding-top: 18px; border-top: 2px dashed #e5e7eb;">
+    <h3 style="font-size: 16px; color: #1e3a5f; margin-bottom: 4px;">🎯 Chiến lược tiết kiệm theo bậc</h3>
+    <div class="note" style="background: #dcfce7; border-left-color: #16a34a; color: #166534; margin-bottom: 12px;">
+      <strong>💡 Nguyên tắc vàng:</strong> Tách sản lượng theo bậc để <strong>ưu tiên cắt giảm Bậc 6 (đắt nhất — 3.737đ/kWh có VAT) trước tiên</strong>, sau đó mới giảm xuống Bậc 5, Bậc 4… bằng solar. Cắt được nhiều kWh Bậc 6 ban ngày là có lợi nhất (không cần pin). Bậc 6 chiều tối phải có pin mới cắt được.
+    </div>
+
+    <div class="grid">
+      <div class="output-card">
+        <div class="out-label">Sản lượng Bậc 1 → Bậc 5 (kWh/tháng)</div>
+        <div class="out-value" id="out-kwh1to5">—</div>
+        <div class="out-sub">Phần ≤ 400 kWh đầu tiên</div>
+      </div>
+      <div class="output-card highlight" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);">
+        <div class="out-label">🎯 Tổng Bậc 6 (kWh/tháng)</div>
+        <div class="out-value" id="out-kwh6">—</div>
+        <div class="out-sub">Phần &gt; 400 kWh — <strong>cần cắt giảm!</strong></div>
+      </div>
+    </div>
+
+    <div class="grid grid-4-cols" style="margin-top: 10px;">
+      <div class="output-card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-color: #f59e0b;">
+        <div class="out-label" style="color:#92400e;">☀️ Bậc 6 ban ngày (kWh/tháng)</div>
+        <div class="out-value" id="out-kwh6Day" style="color:#d97706;">—</div>
+        <div class="out-sub" style="color:#92400e;"><strong>Solar cắt trực tiếp</strong> phần này</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-color: #f59e0b;">
+        <div class="out-label" style="color:#92400e;">☀️ Bậc 6 ban ngày (kWh/ngày)</div>
+        <div class="out-value" id="out-kwh6DayDaily" style="color:#d97706;">—</div>
+        <div class="out-sub" style="color:#92400e;">Tiêu thụ trung bình mỗi ngày</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%); border-color: #8b5cf6;">
+        <div class="out-label" style="color:#5b21b6;">🌙 Bậc 6 chiều tối (kWh/tháng)</div>
+        <div class="out-value" id="out-kwh6Night" style="color:#7c3aed;">—</div>
+        <div class="out-sub" style="color:#5b21b6;"><strong>Cần pin lưu trữ</strong> để phủ</div>
+      </div>
+      <div class="output-card" style="background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%); border-color: #8b5cf6;">
+        <div class="out-label" style="color:#5b21b6;">🌙 Bậc 6 chiều tối (kWh/ngày)</div>
+        <div class="out-value" id="out-kwh6NightDaily" style="color:#7c3aed;">—</div>
+        <div class="out-sub" style="color:#5b21b6;">Tiêu thụ trung bình mỗi ngày</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>2. 📊 Biểu giá điện sinh hoạt 6 bậc <span style="font-size: 13px; font-weight: normal; color: #6b7280;">(QĐ 1279/QĐ-BCT 09/5/2025)</span></h2>
+  <div class="subtitle">Biểu giá mới nhất áp dụng từ 10/5/2025. Giá đã cộng VAT 8% hiển thị ở cột bên phải.</div>
+
+  <details class="section-collapsible">
+    <summary>📖 Bấm để xem biểu giá 6 bậc chi tiết <span class="section-collapsible-hint">(thông tin tham khảo)</span></summary>
+    <div class="section-collapsible-body">
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>Bậc</th>
+            <th>Mức sử dụng</th>
+            <th>Giá chưa VAT (VND/kWh)</th>
+            <th>Giá có VAT 8% (VND/kWh)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Bậc 1</td><td>0 – 50 kWh</td><td>1.984</td><td>2.143</td></tr>
+          <tr><td>Bậc 2</td><td>51 – 100 kWh</td><td>2.050</td><td>2.214</td></tr>
+          <tr><td>Bậc 3</td><td>101 – 200 kWh</td><td>2.380</td><td>2.570</td></tr>
+          <tr><td>Bậc 4</td><td>201 – 300 kWh</td><td>2.998</td><td>3.238</td></tr>
+          <tr><td>Bậc 5</td><td>301 – 400 kWh</td><td>3.350</td><td>3.618</td></tr>
+          <tr><td>Bậc 6</td><td>Từ 401 kWh trở lên</td><td>3.460</td><td>3.737</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<div class="section">
+  <h2>3. ⚙️ Thông số hệ thống PV</h2>
+  <div class="subtitle">Sản lượng phụ thuộc công suất tấm pin, giờ nắng và hiệu suất hệ thống.</div>
+
+  <!-- ★ MỚI: PANEL SELECTOR — 6 preset công suất + diện tích + custom -->
+  <!-- Default 1pha: 550W (sweet spot hộ gia đình VN) -->
+  <div class="panel-selector-wrap">
+    <div class="panel-selector-label">
+      ☀️ <span data-term="kWp">Tấm pin năng lượng (Công suất × Diện tích)</span>
+      <span class="panel-cur-val" id="panel-cur-val">550W · 2.20 m²</span>
+    </div>
+    <div class="panel-presets" id="panel-presets">
+      <button type="button" class="panel-preset-btn" data-watt="450" data-area="1.95">
+        <span class="panel-preset-watt">450W</span>
+        <span class="panel-preset-area">1.95 m²</span>
+      </button>
+      <button type="button" class="panel-preset-btn" data-watt="500" data-area="2.13">
+        <span class="panel-preset-watt">500W</span>
+        <span class="panel-preset-area">2.13 m²</span>
+      </button>
+      <button type="button" class="panel-preset-btn active" data-watt="550" data-area="2.20">
+        <span class="panel-preset-watt">550W ⭐</span>
+        <span class="panel-preset-area">2.20 m²</span>
+      </button>
+      <button type="button" class="panel-preset-btn" data-watt="580" data-area="2.38">
+        <span class="panel-preset-watt">580W</span>
+        <span class="panel-preset-area">2.38 m²</span>
+      </button>
+      <button type="button" class="panel-preset-btn" data-watt="620" data-area="2.45">
+        <span class="panel-preset-watt">620W</span>
+        <span class="panel-preset-area">2.45 m²</span>
+      </button>
+      <button type="button" class="panel-preset-btn" data-watt="670" data-area="2.65">
+        <span class="panel-preset-watt">670W</span>
+        <span class="panel-preset-area">2.65 m²</span>
+      </button>
+    </div>
+    <div class="panel-custom-row">
+      <label for="wattPanel">🔧 Tuỳ chỉnh:</label>
+      <input type="number" id="wattPanel" value="550" min="100" max="1000" step="10">
+      <span class="panel-unit"><label for="wattPanel">W</label></span>
+      <span style="margin: 0 4px; color: #cbd5e1;">×</span>
+      <input type="number" id="panelArea" value="2.20" min="0.5" max="5.0" step="0.05">
+      <span class="panel-unit"><label for="panelArea">m²/tấm</label></span>
+      <div class="panel-hint-msg">
+        💡 <strong>Phổ thông VN 2026:</strong> Pin Mono N-type Tier-1 (Jinko, Longi, Trina) — chọn preset hoặc nhập tay theo datasheet hãng.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="field">
+      <label>Diện tích mái (m²) <span class="hint">tùy chọn</span></label>
+      <input type="number" id="roofArea" class="input-blue" placeholder="VD: 50">
+    </div>
+    <div class="field">
+      <label>Tỷ lệ dùng mái (%) <span class="hint">mặc định 90%</span></label>
+      <input type="number" id="roofRatio" class="input-blue" step="0.05" min="0" max="1" value="0.9">
+    </div>
+    <div class="field">
+      <label>Loại mái</label>
+      <select id="roofType" class="input-blue">
+        <option value="tôn">Mái tôn</option>
+        <option value="ngói">Mái ngói</option>
+        <option value="bê tông">Mái bê tông</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>🌍 Vùng miền <span class="hint">auto-set PSH</span></label>
+      <select id="region" class="input-blue">
+        <option value="nam-bo">Nam Bộ – PSH 5.00</option>
+        <option value="nam-trung-bo">Nam Trung Bộ (Ninh Thuận, BT) – PSH 5.40</option>
+        <option value="tay-nguyen">Tây Nguyên – PSH 4.80</option>
+        <option value="trung-bo">Trung Bộ (Huế, Đà Nẵng) – PSH 4.30</option>
+        <option value="bac-bo">Bắc Bộ (Hà Nội, HP) – PSH 3.80</option>
+        <option value="custom" selected>Tuỳ chỉnh (nhập tay bên dưới)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Giờ nắng <span data-term="PSH">PSH</span> (giờ/ngày) <span class="hint">Peak Sun Hours</span></label>
+      <input type="number" id="sunHours" class="input-blue" value="4" min="0" step="0.1">
+    </div>
+
+    <!-- ★ PR DROPDOWN: dải từ thấp đến cao + tuỳ chọn -->
+    <div class="field">
+      <label><span data-term="PR">PR</span> – Performance Ratio <span class="hint">cố định 0.83 cho hệ Tier-1</span></label>
+      <select id="prSelect" class="input-blue">
+        <option value="0.70">PR 0.70 – Hệ ≥ 15 năm / xuống cấp nặng</option>
+        <option value="0.72">PR 0.72 – Hệ ≥ 10 năm / bảo trì kém</option>
+        <option value="0.75">PR 0.75 – Hệ Tier-3 / mái che bóng</option>
+        <option value="0.78">PR 0.78 – Hệ tiêu chuẩn (chất lượng TB)</option>
+        <option value="0.80">PR 0.80 – Hệ mới Tier-2 (Mono PERC)</option>
+        <option value="0.83" selected>PR 0.83 – Hệ mới Tier-1 (TOPCon/HJT) ⭐</option>
+        <option value="0.85">PR 0.85 – Hệ premium (HJT bifacial, optimizer)</option>
+        <option value="custom">🔧 Tuỳ chỉnh (nhập tay bên dưới)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Giá trị PR tuỳ chỉnh <span class="hint">0.65 – 0.90</span></label>
+      <input type="number" id="prCustom" class="input-blue" value="0.83" min="0.6" max="0.95" step="0.01">
+    </div>
+    <div class="field">
+      <label><span data-term="DoD">DOD</span> pin (%) <span class="hint">mặc định 90%</span></label>
+      <input type="number" id="dod" class="input-blue" step="0.05" min="0" max="1" value="0.9">
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 4: THÔNG SỐ TÀI CHÍNH (was Mục 4) -->
+<div class="section">
+  <h2>4. 🏦 Thông số tài chính</h2>
+  <div class="subtitle">Các thông số vĩ mô dùng để mô phỏng dòng tiền 30 năm. Discount theo lãi gửi ngân hàng kỳ hạn 12 tháng. O&amp;M theo chuẩn IEA PVPS.</div>
+
+  <div class="grid">
+    <div class="field">
+      <label>Suy giảm sản lượng (%/năm) <span class="hint">đã có trong EFF</span></label>
+      <input type="number" id="degrad" class="input-blue" step="0.001" value="0" disabled style="opacity:0.5;">
+    </div>
+    <div class="field">
+      <label>Tăng giá điện (%/năm) <span class="hint">EVN 2019-2024 TB ~7%</span></label>
+      <input type="number" id="escal" class="input-blue" step="0.01" value="0.07">
+    </div>
+    <div class="field">
+      <label>Chi phí O&M (%/năm) <span class="hint">IEA: 0.5%</span></label>
+      <input type="number" id="om" class="input-blue" step="0.001" value="0.005">
+    </div>
+    <div class="field">
+      <label>Vòng đời (năm) <span class="hint">thường 30 năm</span></label>
+      <input type="number" id="life" class="input-blue" value="30" min="1">
+    </div>
+    <div class="field">
+      <label>Chiết khấu (%/năm) <span class="hint">lãi gửi NH 5.5%</span></label>
+      <input type="number" id="discount" class="input-blue" step="0.005" value="0.055">
+    </div>
+    <div class="field">
+      <label>🔋 Loại pin <span class="hint">auto-set năm thay</span></label>
+      <select id="pinType" class="input-blue">
+        <option value="lfp-elite">LFP Elite – 8000 cycles ≈ 22 năm ⭐</option>
+        <option value="lfp-premium">LFP Tier-1 – 6000 cycles ≈ 18 năm</option>
+        <option value="lfp-standard" selected>LFP tiêu chuẩn – 5000 cycles ≈ 15 năm</option>
+        <option value="lfp-budget">LFP phổ thông – 4000 cycles ≈ 12 năm</option>
+        <option value="li-ion">Li-ion NMC – 3000 cycles ≈ 10 năm</option>
+        <option value="custom">Tuỳ chỉnh (nhập năm bên dưới)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>🔋 Năm thay pin <span class="hint">auto theo loại pin</span></label>
+      <input type="number" id="pinReplaceYear" class="input-blue" value="15" min="0" max="30" step="1">
+    </div>
+    <div class="field">
+      <label>📉 Giảm giá pin/năm <span class="hint">học hỏi + bù lạm phát</span></label>
+      <input type="number" id="pinPriceDrop" class="input-blue" value="0.03" min="0" max="0.1" step="0.01">
+    </div>
+  </div>
+
+  <!-- ★ MỚI (YC #2): RTE PIN SELECTOR — Hiệu suất sạc/xả pin (4 preset + custom).
+       Đặt ĐỘC LẬP với "Loại pin": Loại pin chỉ chi phối số năm thay; RTE là đại lượng
+       riêng biệt (hao hụt sạc/xả vật lý). User có toàn quyền tinh chỉnh theo spec hãng. -->
+  <div class="rte-selector-wrap" style="margin-top: 14px;">
+    <div class="rte-selector-label">
+      ⚡ <span data-term="RTE">Hiệu suất sạc/xả pin (RTE)</span>
+      <span class="hint" style="font-weight: normal; font-size: 11.5px;">— Hao hụt năng lượng khi sạc/xả</span>
+      <span class="rte-cur-val" id="rte-cur-val">95%</span>
+    </div>
+    <div class="rte-presets" id="rte-presets">
+      <button type="button" class="rte-preset-btn" data-rte="0.88">
+        <span class="rte-preset-pct">88%</span>
+        <span class="rte-preset-name">Phổ thông</span>
+      </button>
+      <button type="button" class="rte-preset-btn" data-rte="0.93">
+        <span class="rte-preset-pct">93%</span>
+        <span class="rte-preset-name">Tiêu chuẩn</span>
+      </button>
+      <button type="button" class="rte-preset-btn active" data-rte="0.95">
+        <span class="rte-preset-pct">95% ⭐</span>
+        <span class="rte-preset-name">Cao cấp</span>
+      </button>
+      <button type="button" class="rte-preset-btn" data-rte="0.97">
+        <span class="rte-preset-pct">97%</span>
+        <span class="rte-preset-name">Elite</span>
+      </button>
+    </div>
+    <div class="rte-custom-row">
+      <label for="rte">🔧 Tuỳ chỉnh:</label>
+      <input type="number" id="rte" step="0.01" min="0.85" max="1.00" value="0.95">
+      <span style="color: #6b7280; font-size: 11.5px;">(0.85 – 1.00)</span>
+      <div class="rte-hint-msg" id="rte-hint-msg">
+        💡 <strong>Pin Lithium:</strong> Phổ thông 0.88-0.92 · Tiêu chuẩn 0.92-0.95 · Cao cấp Tier-1 0.95-0.97. Mặc định <strong>0.95</strong> theo chuẩn NREL/PVsyst.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- ★ PHẦN 5: ĐƠN GIÁ ĐẦU TƯ (was Mục 7) — Reorder 2026-05 -->
+<div class="section">
+  <h2>5. 💵 Đơn giá đầu tư</h2>
+  <div class="subtitle">Đơn giá PV trọn gói đã bao gồm tấm pin, biến tần, dây cáp, khung đỡ, nhân công thi công.</div>
+
+  <div class="grid">
+    <div class="field">
+      <label>🔵 Đơn giá PV (VND/kWp) <span class="hint">gồm hệ + khung + thi công</span></label>
+      <input type="number" id="dgPV" class="input-blue" value="14000000" step="500000">
+    </div>
+    <div class="field">
+      <label>🔵 Đơn giá pin (VND/kWh) <span class="hint">pin Lithium</span></label>
+      <input type="number" id="dgPin" class="input-blue" value="8000000" step="500000">
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 6: PIN BESS-V2 (was Mục 5) -->
+<div class="section" id="section-pin-1pha" style="border-left-color: #16a34a;">
+  <h2>6. 🔋 Chọn dung lượng pin lưu trữ (BESS)</h2>
+  <div class="subtitle">Nhập dung lượng pin bạn muốn mua. Bấm <strong>↻ Auto</strong> để hệ thống tự đề xuất theo năng lực sạc của solar (mái + giờ nắng vùng).</div>
+
+  <!-- ★ MỚI (BESS-V2): Banner cảnh báo / thông báo theo dayRatio -->
+  <div class="day-night-alert alert-no-pin" id="alert-no-pin-needed">
+    <div class="dna-row">
+      <div class="dna-icon">✅</div>
+      <div class="dna-content">
+        <div class="dna-title">Bạn dùng 100% điện ban ngày → KHÔNG CẦN PIN LƯU TRỮ</div>
+        Toàn bộ điện solar tạo ra ban ngày sẽ được sử dụng <strong>trực tiếp</strong>, không cần pin để lưu trữ qua đêm.
+        Hệ thống chỉ cần <strong>tấm pin + biến tần</strong> là đủ — chi phí đầu tư thấp hơn, hoàn vốn nhanh hơn.
+        Mọi tuỳ chọn pin bên dưới đều không có tác dụng trong trường hợp này.
+      </div>
+    </div>
+  </div>
+  <div class="day-night-alert alert-all-night" id="alert-all-night">
+    <div class="dna-row">
+      <div class="dna-icon">⚠️</div>
+      <div class="dna-content">
+        <div class="dna-title">Bạn dùng 100% điện vào chiều tối / ban đêm</div>
+        Solar chỉ tạo điện ban ngày — toàn bộ phải lưu vào pin để dùng buổi tối, dẫn đến
+        <strong>pin rất lớn, chi phí cao và hiệu quả đầu tư thấp</strong>.
+        Vui lòng kiểm tra lại tỷ lệ này có đúng không, hoặc liên hệ chuyên gia tư vấn để có giải pháp phù hợp hơn.
+      </div>
+    </div>
+  </div>
+
+  <!-- Thông tin nhu cầu điện chiều tối (dựa trên thói quen SDĐ ở Phần 3) -->
+  <div class="bess-info-box" id="bess-info">
+    📊 <strong>Nhu cầu điện chiều tối của bạn (16h-8h):</strong>
+    <span class="bess-info-val" id="bess-info-pct">—%</span>
+    tương đương
+    <span class="bess-info-val" id="bess-info-kwh">— kWh/ngày</span>
+    <!-- Bậc 6 chiều tối (kWh đắt nhất cần pin để cắt) -->
+    <div class="bess-info-tier6" id="bess-info-tier6" style="margin-top: 8px; padding: 8px 12px; background: rgba(220,38,38,0.1); border-left: 3px solid #dc2626; border-radius: 6px;">
+      🎯 <strong>Trong đó Bậc 6 (đắt nhất ~3.737đ/kWh) chiều tối:</strong>
+      <span class="bess-info-val" id="bess-info-tier6-kwh" style="color: #dc2626;">— kWh/ngày</span>
+      (<span id="bess-info-tier6-month">— kWh/tháng</span>)
+      <div style="font-size: 11.5px; opacity: 0.85; margin-top: 4px; color: #7f1d1d;">
+        💡 Đây là phần kWh có lợi NHẤT để pin xả vào — mỗi kWh pin xả ra <strong>thay 1 kWh Bậc 6</strong>, tiết kiệm ~3.737đ/kWh có VAT.
+      </div>
+    </div>
+    <br><span style="font-size: 11.5px; opacity: 0.85;">💡 Dữ liệu lấy từ Phần 1 – "Thói quen sử dụng điện". Pin sẽ lưu điện solar ban ngày để dùng cho khoảng thời gian này.</span>
+  </div>
+
+  <!-- ★ BESS-V2: INPUT KWH TRỰC TIẾP + NÚT AUTO -->
+  <div class="pin-input-wrapper">
+    <div class="pin-input-label">
+      🔋 <strong>Dung lượng pin bạn muốn mua (kWh):</strong>
+      <span class="pin-input-hint">Quy cách thị trường: 2.5 / 5 / 7.5 / 10 / 15 / 20 kWh</span>
+    </div>
+    <div class="pin-input-row">
+      <button class="pin-input-step" type="button" onclick="adjustPinKwh(-0.5)" aria-label="Giảm 0.5 kWh">−</button>
+      <input type="number" id="pinKwhInput" min="0" max="100" step="0.5" value="5">
+      <span class="pin-input-unit">kWh</span>
+      <button class="pin-input-step" type="button" onclick="adjustPinKwh(0.5)" aria-label="Tăng 0.5 kWh">+</button>
+      <button class="pin-input-auto" type="button" onclick="autoFillPinKwh()" title="Tự đề xuất theo năng lực sạc thực tế">↻ Auto</button>
+    </div>
+  </div>
+
+  <!-- Output cards -->
+  <div class="grid">
+    <div class="output-card">
+      <div class="out-label">🔋 Dung lượng pin được chọn</div>
+      <div class="out-value" id="out-pinSel">—</div>
+      <div class="out-sub">Theo giá trị bạn nhập bên trên</div>
+    </div>
+  </div>
+
+  <!-- ★ BESS-V2: STATUS BOX — 3 dòng info + status real-time -->
+  <div class="bess-status-box" id="bess-status-box">
+    <div class="bess-status-row">
+      <span class="bess-status-icon">📊</span>
+      <span class="bess-status-text">Nhu cầu điện chiều tối:</span>
+      <span class="bess-status-val" id="bess-pin-demand">—</span>
+    </div>
+    <div class="bess-status-row">
+      <span class="bess-status-icon">💡</span>
+      <span class="bess-status-text">Pin khuyến nghị (tối ưu):</span>
+      <span class="bess-status-val" id="bess-pin-recommend">—</span>
+    </div>
+    <div class="bess-status-row bess-status-realtime" id="bess-status-realtime">
+      <span class="bess-status-icon" id="bess-status-icon">—</span>
+      <span class="bess-status-msg" id="bess-status-msg">Nhập dung lượng pin để xem trạng thái</span>
+    </div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 6: KẾT QUẢ PHÂN TÍCH (was Mục 5) -->
+<div class="section section-locked" id="locked-savings" style="border-left-color: #16a34a;">
+  <h2>7. 💵 Kết quả phân tích – Sản lượng &amp; Tiết kiệm</h2>
+  <div class="subtitle">Kéo thanh <strong>% phủ hoá đơn</strong> để điều chỉnh gói công suất theo ngân sách. Hệ thống sẽ tự động tính lại cấu hình kỹ thuật và sản lượng tương ứng.</div>
+  <div class="locked-content">
+
+  <!-- ★ COVERAGE SLIDER v2 — Guided UX: max 90%, vùng màu kinh tế, cảnh báo động -->
+  <div class="coverage-slider-wrapper coverage-slider-1pha" data-cap-max="90">
+    <div class="coverage-label">
+      🎯 <strong>Mục tiêu thiết kế hệ thống</strong> – Kỳ vọng giảm tiền điện/tháng:
+      <span class="val-badge" id="cov-bill-badge">75%</span>
+    </div>
+    <div class="coverage-disclaimer">
+      ⚠️ <em>Thực tế tiết kiệm có thể thấp hơn mức này 5–10% do hao hụt kỹ thuật, thời tiết, thói quen sử dụng. Đây là <strong>mục tiêu kinh tế</strong>, không phải cam kết tuyệt đối.</em>
+    </div>
+    <!--
+      max=90: Lý do KHÔNG cho 100%
+      ─ Bậc 1-2 EVN giá rẻ (~2.143 đ/kWh có VAT) — solar trị giá 1.000-1.500 đ/kWh sản xuất → vẫn lãi
+      ─ NHƯNG cố cắt 100% sẽ buộc phải overdesign DC + pin lưu trữ rất lớn để phủ đêm + ngày mưa
+      ─ Vốn đầu tư bậc 1-2 không tương xứng tiền tiết kiệm → ROI tụt mạnh
+      ─ Giới hạn 90% = thực tế kỹ thuật khả thi mà ROI vẫn cao
+    -->
+    <input type="range" id="bill-coverage-range" class="coverage-range coverage-range-zoned-1pha"
+           min="30" max="90" step="1" value="75">
+    <div class="coverage-range-ticks">
+      <span>30%</span><span>40%</span><span>50%</span><span>60%</span><span>70%</span><span class="tick-warn">80%</span><span class="tick-danger">90%</span>
+    </div>
+    <!-- Legend các vùng kinh tế -->
+    <div class="coverage-zones-legend">
+      <span class="cz-item cz-green">🟢 30–70%: <strong>Tối ưu</strong> · ROI cao, ít curtailment</span>
+      <span class="cz-item cz-yellow">🟡 71–80%: <strong>Chấp nhận được</strong> · Có curtailment nhẹ</span>
+      <span class="cz-item cz-red">🔴 81–90%: <strong>Cảnh báo</strong> · Overdesign, lãng phí vốn</span>
+    </div>
+    <div class="bill-coverage-slider" id="bill-coverage-slider" style="margin-top: 10px;">
+      <button class="bill-cov-btn" data-pct="40" title="Mặc định cho hệ KHÔNG pin (on-grid)">40%</button>
+      <button class="bill-cov-btn" data-pct="50">50%</button>
+      <button class="bill-cov-btn" data-pct="60">60%</button>
+      <button class="bill-cov-btn active" data-pct="75" title="Mặc định cho hệ CÓ pin (hybrid) — sweet spot">75% ⭐</button>
+      <button class="bill-cov-btn" data-pct="80">80%</button>
+      <button class="bill-cov-btn bill-cov-btn-danger" data-pct="90" title="Tối đa khả thi — cân nhắc kỹ">90%</button>
+    </div>
+    <!-- Cảnh báo động: chỉ hiện khi user kéo vào vùng đỏ (>80%) -->
+    <div class="warning-box" id="cov-warning-box" style="display:none;">
+      <strong>⚠️ CẢNH BÁO OVERDESIGN — Vùng cảnh báo (81–90%):</strong>
+      Để cắt phần Bậc 1–2 EVN (giá rẻ 2.000–2.500đ/kWh), bạn cần overdesign DC + pin lớn → vốn đầu tư tăng vọt nhưng tiền tiết kiệm thêm rất ít. <strong>ROI tụt mạnh, payback kéo dài 2–3 năm.</strong> Cân nhắc giữ ở 70–80% để cân bằng giữa tiết kiệm tối đa và hiệu quả vốn.
+    </div>
+    <div class="coverage-hint">
+      💡 <strong>Nguyên lý hoạt động:</strong> Slider quyết định <strong>% tiền</strong> (không phải % kWh) muốn tiết kiệm trên hoá đơn. Vì biểu giá <strong>luỹ tiến 6 bậc</strong>, solar tự động cắt từ <strong>Bậc 6 (đắt nhất) xuống Bậc 1</strong>. Bậc cao chiếm phần lớn tiền nên tiết kiệm 50% tiền chỉ cần phủ một phần kWh nhỏ hơn.
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+  <!-- ★ SECTION 6A — DI CHUYỂN VỀ ĐÂY (NGAY DƯỚI SLIDER) -->
+  <!-- Dropdown ILR thêm cạnh AC để user thấy AC là input chủ, DC = AC × ILR -->
+  <div class="sub-section" style="margin-top: 20px; padding-top: 18px; border-top: 2px dashed #fca5a5;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+      <h3 style="font-size: 16px; color: #dc2626; margin-bottom: 4px;">🎯 Cấu hình kỹ thuật hệ thống đề xuất</h3>
+      <button type="button" id="btn-reset-all-tech" class="btn-reset-all"
+              onclick="resetAllTechFields()"
+              style="background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:500;">
+        ↺ Đặt lại toàn bộ về Auto
+      </button>
+    </div>
+    <div style="font-size: 13px; color: #6b7280; margin-bottom: 12px;">
+      Công suất <span data-term="AC">AC</span> tự snap về biến tần chuẩn thị trường (Sungrow, Deye, Huawei, Solis), <strong>ILR ∈ [1.0, 1.5]</strong>. <span style="color:#1d4ed8;">Mỗi ô có nút ↺ riêng để reset về Auto.</span>
+    </div>
+
+    <div class="grid">
+      <div class="cost-edit-wrap" style="background:#fffaf5;">
+        <label>🔧 Biến tần <span data-term="AC">AC</span> (kW, <strong style="color:#b45309;">số nguyên</strong>)</label>
+        <input type="number" id="tech-ac-manual" class="cost-edit-input" step="1" min="0" placeholder="Tự động (số nguyên)">
+        <div class="cost-derived" id="tech-ac-derived">Auto: —</div>
+        <div class="cost-hint">💡 Nhập AC, DC sẽ tự tính dựa trên ILR</div>
+      </div>
+      <!-- ★ MỚI: ILR ô input cạnh AC -->
+      <div class="cost-edit-wrap" style="background:#fffaf5;">
+        <label>🔧 <span data-term="ILR">ILR</span> – DC ÷ AC <span class="hint" style="font-weight:normal;">(1.0 – 1.6)</span></label>
+        <input type="number" id="tech-ilr-manual" class="cost-edit-input" step="0.05" min="1.0" max="1.6" value="1.2">
+        <div class="cost-derived" id="tech-ilr-derived">Chuẩn 1.2</div>
+        <div class="cost-hint">💡 Tăng ILR sẽ làm tăng công suất DC (oversize)</div>
+      </div>
+      <div class="cost-edit-wrap" style="background:#fffaf5;">
+        <label>🔧 Công suất <span data-term="DC">DC</span> (<span data-term="kWp">kWp</span>)</label>
+        <input type="number" id="tech-dc-manual" class="cost-edit-input" step="0.1" min="0" placeholder="Auto theo AC × ILR">
+        <div class="cost-derived" id="tech-dc-derived">Auto: —</div>
+        <div class="cost-hint">💡 Nhập DC, AC và số tấm sẽ tự tính ngược lại</div>
+      </div>
+      <!-- ★ FIX 2026-05: Số tấm panel — mặc định readonly (derive từ DC).
+           Click "Tinh chỉnh nâng cao" để bật chế độ override thủ công. -->
+      <div class="cost-edit-wrap" id="panels-wrap" style="background:#fffaf5;">
+        <label>📊 Số tấm panel <span id="panels-mode-badge" style="font-size:11px;color:#6b7280;font-weight:normal;">(tự động)</span></label>
+        <input type="number" id="tech-panels-manual" class="cost-edit-input" step="1" min="0" placeholder="Tự động derive từ DC" readonly style="background:#f3f4f6;cursor:not-allowed;">
+        <div class="cost-derived" id="tech-panels-derived">Auto: —</div>
+        <div class="cost-hint" id="tech-panels-info">
+          💡 Số tấm = ceil(DC × 1000 / W mỗi tấm) — tự động theo DC.
+          <a href="javascript:void(0)" id="panels-advanced-toggle" style="color:#1d4ed8;font-weight:600;">Tinh chỉnh nâng cao</a>
+        </div>
+      </div>
+      <div class="cost-edit-wrap" style="background:#fffaf5;">
+        <label>🔧 Pin lưu trữ (kWh)</label>
+        <input type="number" id="tech-pin-manual" class="cost-edit-input" step="0.5" min="0" placeholder="Tự động hoặc nhập 0 nếu không cần pin">
+        <div class="cost-derived" id="tech-pin-derived">Auto: —</div>
+        <div class="cost-hint">💡 Nhập 0 nếu không cần pin · Nhập số dương → ảnh hưởng chi phí CP (mục 7)</div>
+      </div>
+    </div>
+
+    <!-- ★ Nút "Áp dụng cuối cùng" — giai đoạn 2 sau khi user đã ánh xạ từ 6C HOẶC chỉnh tay -->
+    <div class="final-apply-wrap" style="margin-top: 16px; text-align: center;">
+      <button id="btn-final-apply" class="btn-final-apply" type="button"
+              onclick="if(typeof _final_applyToDownstream==='function') _final_applyToDownstream();"
+              title="Bấm để chạy lại Chi phí, KPI, Dòng tiền và Báo cáo PDF với cấu hình kỹ thuật ở trên">
+        ⚡ ÁP DỤNG CUỐI CÙNG
+      </button>
+      <div id="final-apply-hint" class="final-apply-hint" style="display:none; margin-top: 10px;">
+        💡 Bấm nút trên để chạy lại Chi phí, KPI, Dòng tiền 30y và Báo cáo PDF.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="output-card">
+      <div class="out-label">⚡ Sản lượng/ngày <span style="font-size:11px;opacity:0.65;">(AC sau biến tần)</span></div>
+      <div class="out-value" id="out-slDay">—</div>
+      <div class="out-sub">Điện thực ra khỏi inverter sau hao hụt</div>
+    </div>
+    <div class="output-card">
+      <div class="out-label">⚡ Sản lượng/tháng <span style="font-size:11px;opacity:0.65;">(AC)</span></div>
+      <div class="out-value" id="out-slMonth">—</div>
+      <div class="out-sub">Sản lượng cộng dồn theo tháng</div>
+    </div>
+    <div class="output-card">
+      <div class="out-label">⚡ Sản lượng/năm <span style="font-size:11px;opacity:0.65;">(AC)</span></div>
+      <div class="out-value" id="out-slYear">—</div>
+      <div class="out-sub">Sản lượng cộng dồn theo năm</div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top: 12px;">
+    <div class="output-card savings-card">
+      <div class="out-label">💰 Tiền tiết kiệm/ngày</div>
+      <div class="out-value" id="out-saveDay">—</div>
+      <div class="out-sub">Theo biểu giá bậc thang EVN</div>
+    </div>
+    <div class="output-card savings-card">
+      <div class="out-label">💰 Tiền tiết kiệm/tháng</div>
+      <div class="out-value" id="out-saveMonth">—</div>
+      <div class="out-sub" id="out-saveMonthSub">Tiết kiệm/tháng tương ứng</div>
+    </div>
+    <div class="output-card savings-card highlight">
+      <div class="out-label">🏆 Tiền tiết kiệm/năm</div>
+      <div class="out-value" id="out-saveYear">—</div>
+      <div class="out-sub">Quy ra cả năm</div>
+    </div>
+  </div>
+
+  <!-- ★ MỚI: SAVINGS PROFIT BANNER — Thông điệp giá trị đầu tư -->
+  <div class="savings-profit-banner">
+    <div class="savings-profit-banner-title">
+      💎 Mỗi đồng tiết kiệm = Một đồng lời
+    </div>
+    <div class="savings-profit-banner-msg">
+      Khác với lương kinh doanh phải <strong>đóng thuế TNCN/TNDN</strong>, tiền tiết kiệm điện là <span class="savings-profit-banner-highlight">lợi nhuận thuần 100%</span> — không thuế, không rủi ro, không cần công sức vận hành.
+      Số tiền tiết kiệm hàng tháng <strong>chính là lợi tức ròng</strong> của khoản đầu tư hệ điện mặt trời.
+    </div>
+  </div>
+
+  <!-- ★ FIX 2026-05: CURTAILMENT BLOCK — Hiệu suất tận dụng năng lượng -->
+  <div class="sub-section" style="margin-top:20px;padding-top:18px;border-top:2px dashed #cbd5e1;">
+    <h3 style="font-size:16px;color:#0f766e;margin-bottom:6px;">📊 Hiệu suất tận dụng năng lượng (curtailment)</h3>
+    <div style="font-size:13px;color:#64748b;margin-bottom:12px;">
+      Đánh giá tỷ lệ điện solar được sử dụng hữu ích trong năm. <strong>≥ 95%</strong> = tối ưu, <strong>80-95%</strong> = chấp nhận, <strong>&lt; 80%</strong> = overdesign (lãng phí vốn đầu tư).
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+      <div class="output-card" style="background:#f0fdfa;border-left:3px solid #14b8a6;">
+        <div class="out-label">☀️ Sản lượng gross (năm)</div>
+        <div class="out-value" id="curt-slYear" style="font-size:18px;">—</div>
+        <div class="out-sub">DC × PSH × PR × 365</div>
+      </div>
+      <div class="output-card" style="background:#f0fdfa;border-left:3px solid #0ea5e9;">
+        <div class="out-label">✅ Sản lượng hữu ích</div>
+        <div class="out-value" id="curt-effYear" style="font-size:18px;">—</div>
+        <div class="out-sub">Phần thực sự dùng được</div>
+      </div>
+      <div class="output-card" style="background:#fff7ed;border-left:3px solid #f97316;">
+        <div class="out-label">⚠️ Bị clipping</div>
+        <div class="out-value" id="curt-lost" style="font-size:18px;">—</div>
+        <div class="out-sub">Phần solar lãng phí</div>
+      </div>
+      <div class="output-card" style="background:#ecfdf5;border-left:3px solid #16a34a;">
+        <div class="out-label">📈 Tỷ lệ tận dụng</div>
+        <div class="out-value" id="curt-util" style="font-size:20px;font-weight:700;">—</div>
+        <div class="out-sub">Hiệu suất hệ thống</div>
+      </div>
+    </div>
+    <div id="curtailment-tip" class="curtailment-tip" style="margin-top:14px;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.6;background:#f1f5f9;border-left:3px solid #94a3b8;">
+      Vui lòng nhập đủ thông tin để xem curtailment.
+    </div>
+  </div>
+
+  </div><!-- /.locked-content -->
+  <div class="lock-overlay">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">Mở khoá nội dung tiết kiệm chi tiết</div>
+    <div class="lock-desc">Xem sản lượng điện tạo ra và số tiền tiết kiệm thực tế theo ngày/tháng/năm. Nhắn Zalo để nhận mật khẩu mở khoá miễn phí.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+    <div class="lock-phone-note">Hotline/Zalo: <strong>0949 117 989</strong> (24/7)</div>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 6B: TINH CHỈNH (was Mục 6C) -->
+<div class="section section-locked" id="locked-downsizing" style="border-left-color: #f59e0b;">
+  <h2>7B. 🔧 Tinh chỉnh giảm công suất (downsizing) <span class="ds-collapse-badge">tuỳ chọn</span></h2>
+  <div class="subtitle">
+    Đã có gói Final nhưng vì <strong>ngân sách hẹp / mái không đủ / đầu tư theo giai đoạn</strong>? Bấm nút bên dưới để mở phần phân tích downsizing toán học toàn diện.
+    <br>💡 <strong>Triết lý:</strong> Giảm DC 30% chưa chắc mất 30% tiền tiết kiệm — solar luôn cắt từ <strong>Bậc 6 (đắt nhất)</strong> trước, nên giảm "vùng vàng" có thể cực kỳ hiệu quả.
+  </div>
+  <div class="locked-content">
+    <!-- ★ Toggle button (mặc định CONTENT thu gọn) -->
+    <button type="button" id="ds-collapse-toggle" class="ds-collapse-toggle" onclick="toggleDownsizingCollapse()">
+      <span class="ds-collapse-icon">▶</span>
+      <span class="ds-collapse-text">Mở rộng phần tinh chỉnh giảm công suất</span>
+    </button>
+
+    <div id="ds-collapsible-body" class="ds-collapsible-body" style="display: none;">
+
+    <!-- Tóm tắt gói Final -->
+    <div class="ds-final-summary" id="ds-final-summary">
+      <strong>📦 Gói Final đang xét:</strong> <span id="ds-final-text">Vui lòng hoàn tất các bước trên để có gói Final.</span>
+    </div>
+
+    <!-- Input gói Mới -->
+    <div class="ds-inputs">
+      <div class="ds-inputs-title">📥 Nhập gói GIẢM mong muốn</div>
+      <div style="font-size:12px; color:#78350f; margin-bottom:6px;">
+        Chỉ cần nhập 1 trong 2 (AC hoặc DC), trường còn lại sẽ <strong>tự tính theo ILR</strong>. Pin có thể giữ nguyên hoặc giảm.
+      </div>
+      <div class="ds-inputs-grid">
+        <div class="field">
+          <label>🔧 AC mới (kW)</label>
+          <input type="number" id="ds-ac" class="input-blue" step="1" min="0" placeholder="VD: 4 (số nguyên)">
+        </div>
+        <div class="field">
+          <label>🔧 DC mới (kWp)</label>
+          <input type="number" id="ds-dc" class="input-blue" step="0.1" min="0" placeholder="VD: 5.4 (= AC × ILR)">
+        </div>
+        <div class="field">
+          <label>🔧 Pin mới (kWh) <span class="hint">tuỳ chọn</span></label>
+          <input type="number" id="ds-pin" class="input-blue" step="0.5" min="0" placeholder="Để trống = giữ pin Final">
+        </div>
+      </div>
+      <div class="ds-action-row">
+        <button id="ds-btn-analyze" class="ds-btn ds-btn-analyze">📊 Phân tích Downsizing</button>
+        <button id="ds-btn-sweet" class="ds-btn ds-btn-sweet">🎯 Áp dụng Sweet Spot</button>
+        <button id="ds-btn-clear" class="ds-btn ds-btn-clear">🔄 Xoá</button>
+      </div>
+      <div class="ds-mode-hint" id="ds-mode-hint" style="margin-top:8px; font-size:12px; color:#78350f; font-style: italic;">
+        💡 Bấm <strong>Phân tích</strong> để xem AC/DC bạn nhập tay; bấm <strong>Sweet Spot</strong> để hệ thống tự fill DC tối ưu rồi phân tích — kết quả luôn đồng bộ với cấu hình hiện trên 2 ô input AC/DC.
+      </div>
+    </div>
+
+    <!-- Kết quả phân tích -->
+    <div id="ds-analysis-container">
+      <div class="ds-empty">📋 Nhập <strong>AC mới</strong> hoặc <strong>DC mới</strong> bên trên rồi bấm "Phân tích Downsizing" để xem so sánh chi tiết với gói Final.</div>
+    </div>
+
+    <!-- ★ MỚI: HÀNH ĐỘNG ÁP DỤNG VÀO GÓI FINAL (chỉ hiện khi đã có kết quả) -->
+    <div id="ds-apply-zone" class="ds-apply-zone" style="display:none;">
+      <div class="ds-apply-title">✅ Hài lòng với phương án Mới?</div>
+      <div class="ds-apply-desc">
+        Bấm nút bên dưới để <strong>ánh xạ ngược cấu hình Mới vào gói Final</strong> (cập nhật AC/DC/Pin ở Mục 6A).
+        Toàn bộ chi phí, dòng tiền, KPI, báo cáo PDF sẽ tự động tính lại theo cấu hình giảm này.
+      </div>
+      <div class="ds-apply-summary" id="ds-apply-summary">—</div>
+      <div class="ds-apply-row">
+        <button id="ds-btn-apply" class="ds-btn ds-btn-apply">⚡ Áp dụng vào gói Final</button>
+        <button id="ds-btn-revert" class="ds-btn ds-btn-revert" style="display:none;">↩️ Hoàn tác (về Final ban đầu)</button>
+      </div>
+      <div id="ds-apply-status" class="ds-apply-status"></div>
+    </div>
+    </div><!-- /ds-collapsible-body -->
+
+  </div>
+  <div class="lock-overlay">
+    <div class="lock-icon">🔧</div>
+    <div class="lock-title">Tinh chỉnh giảm công suất – Phân tích downsizing toán học</div>
+    <div class="lock-desc">Phân tích 5 chỉ số Δ + Hiệu quả biên η + Sweet Spot + Tier Impact. Tránh sai lầm khi giảm DC bừa bãi mà mất phần lớn tiết kiệm. Mở khoá qua Zalo để dùng.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+  </div>
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- PHẦN 8: CHI PHÍ ĐẦU TƯ (was Mục 10) -->
+<div class="section section-locked" id="locked-cost" style="border-left-color: #dc2626;">
+  <h2>8. 💰 Chi phí đầu tư <span style="font-size: 13px; font-weight: normal; color: #6b7280;">(tự tính từ Cấu hình + Đơn giá)</span></h2>
+  <div class="subtitle">
+    Tổng chi phí được <strong>tự động tính</strong> từ:
+    <strong style="color:#1d4ed8;">Cấu hình kỹ thuật (đã áp dụng cuối cùng)</strong> × <strong style="color:#1d4ed8;">Đơn giá đầu tư (Mục 7)</strong>.
+    Muốn thay đổi → chỉnh ô <strong>Đơn giá PV/Pin</strong> ở Mục 7 hoặc <strong>AC/DC/Pin</strong> ở Mục 6A rồi bấm <strong>⚡ ÁP DỤNG CUỐI CÙNG</strong>.
+  </div>
+
+  <div class="locked-content">
+    <div class="grid">
+      <div class="cost-edit-wrap">
+        <label>🔴 Tổng đầu tư – KHÔNG PIN (VND)</label>
+        <div id="cost-kp-display" class="cost-readonly-display">—</div>
+        <input type="hidden" id="inv-kp-manual" value="">
+        <div class="cost-derived" id="derived-dgPV">Đơn giá PV: —</div>
+        <div class="cost-hint">📐 Chi phí phần PV (tấm pin + biến tần + thi công)</div>
+      </div>
+      <div class="cost-edit-wrap" id="cost-cp-wrap">
+        <label>🔴 Tổng đầu tư – CÓ PIN (VND)</label>
+        <div id="cost-cp-display" class="cost-readonly-display">—</div>
+        <input type="hidden" id="inv-cp-manual" value="">
+        <div class="cost-derived" id="derived-dgPin">Đơn giá pin: —</div>
+        <div class="cost-hint">📐 Tổng chi phí PV cộng thêm phần pin lưu trữ</div>
+      </div>
+    </div>
+    <!-- ★ MỚI: Thông báo khi pin = 0 → 2 kịch bản trùng nhau -->
+    <div class="cost-merged-note" id="cost-merged-note">
+      💡 <strong>Lưu ý:</strong> Vì bạn không cần pin lưu trữ (100% dùng điện ban ngày),
+      <strong>chi phí đầu tư của 2 kịch bản giống nhau</strong>. Toàn bộ phân tích bên dưới (KPI, dòng tiền)
+      cũng sẽ chỉ phản ánh 1 phương án duy nhất là <strong>chỉ lắp PV không kèm pin</strong>.
+    </div>
+  </div>
+
+  <div class="lock-overlay">
+    <div class="lock-icon">💰</div>
+    <div class="lock-title">Chi phí đầu tư – Cố định theo cấu hình</div>
+    <div class="lock-desc">Mở khoá qua Zalo để xem chi tiết chi phí.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+  </div>
+</div>
+
+<div class="section section-payment" id="section-payment">
+  <h2>9. 💳 Chọn phương thức thanh toán phù hợp với bạn</h2>
+  <div class="subtitle">Chúng tôi hỗ trợ nhiều phương thức linh hoạt — bấm để xem chi tiết và tư vấn miễn phí qua Zalo.</div>
+
+  <details class="section-collapsible">
+    <summary>💳 Bấm để xem các phương thức thanh toán <span class="section-collapsible-hint">(tư vấn miễn phí qua Zalo)</span></summary>
+    <div class="section-collapsible-body">
+
+      <div class="payment-options payment-options-2">
+
+        <!-- Option 1: Trả thẳng tiền mặt / chuyển khoản -->
+        <a class="payment-card payment-card-cash payment-card-simple"
+           href="https://zalo.me/0949117989" target="_blank" rel="noopener"
+           onclick="return openZaloPayment('cash', event)"
+           title="Tư vấn phương thức trả thẳng qua Zalo 0949 117 989">
+          <span class="payment-badge payment-badge-best">Tối ưu nhất</span>
+          <div class="payment-icon">💵</div>
+          <div class="payment-title">Trả thẳng – Tiền mặt / Chuyển khoản</div>
+          <span class="payment-cta">
+            <span class="payment-zalo-icon">Z</span>
+            <span>Tôi quan tâm – Tư vấn ngay qua Zalo →</span>
+          </span>
+        </a>
+
+        <!-- Option 2: Trả góp 0% / lãi suất ưu đãi -->
+        <a class="payment-card payment-card-installment payment-card-simple"
+           href="https://zalo.me/0949117989" target="_blank" rel="noopener"
+           onclick="return openZaloPayment('installment', event)"
+           title="Tư vấn phương thức trả góp 0% qua Zalo 0949 117 989">
+          <span class="payment-badge payment-badge-popular">Phổ biến</span>
+          <div class="payment-icon">🏦</div>
+          <div class="payment-title">Trả góp 0% / Lãi suất ưu đãi</div>
+          <span class="payment-cta">
+            <span class="payment-zalo-icon">Z</span>
+            <span>Tôi quan tâm – Tư vấn ngay qua Zalo →</span>
+          </span>
+        </a>
+
+      </div>
+
+    </div>
+  </details>
+</div>
+
+<div class="section section-locked" id="locked-kpi" style="border-left-color: #dc2626;">
+  <h2>10. 🏆 13 chỉ số tài chính chuyên nghiệp</h2>
+  <div class="subtitle">Mỗi chỉ số được so sánh giữa 2 kịch bản (Không pin vs Có pin) kèm ý nghĩa đơn giản, dễ hiểu.</div>
+  <div class="locked-content">
+    <div style="text-align:right; margin-bottom: 12px;">
+      <button class="btn-export-pdf" onclick="if(window._lastReportData) exportPdfReport(window._lastReportData); else alert('Vui lòng nhập đủ thông tin trước khi xuất báo cáo.');">📄 Xuất báo cáo PDF</button>
+    </div>
+    <details class="section-collapsible">
+      <summary>📊 Bấm để xem chi tiết so sánh 2 kịch bản chuyên sâu <span class="section-collapsible-hint">(Payback, ROI, NPV, IRR, LCOE, BCR…)</span></summary>
+      <div class="section-collapsible-body">
+        <div class="kpi-grid" id="kpi-container"></div>
+      </div>
+    </details>
+  </div>
+  <div class="lock-overlay">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">Nội dung dành cho khách hàng thân thiết</div>
+    <div class="lock-desc">13 chỉ số tài chính chuyên nghiệp (Payback, ROI, NPV, IRR, LCOE, BCR…) giúp bạn đưa ra quyết định đầu tư chính xác. Nhắn Zalo cho chúng tôi để mở khoá miễn phí.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+    <div class="lock-phone-note">Hotline/Zalo: <strong>0949 117 989</strong> (24/7)</div>
+  </div>
+</div>
+
+<div class="section section-locked" id="locked-cf-kp" style="border-left-color: #dc2626;">
+  <h2>11. 📈 Bảng dòng tiền 30 năm – Không pin lưu</h2>
+  <div class="subtitle">Mô phỏng dòng tiền theo từng năm có tính đến hao hụt sản lượng và tăng giá điện. So sánh với phương án không dùng solar.</div>
+  <div class="locked-content">
+    <div id="cashflow-kp">—</div>
+  </div>
+  <div class="lock-overlay">
+    <div class="lock-icon">📊</div>
+    <div class="lock-title">Bảng dòng tiền 30 năm chi tiết</div>
+    <div class="lock-desc">Xem chi tiết sản lượng, doanh thu, chi phí, dòng tiền ròng và luỹ kế hoá đơn điện qua từng năm.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+  </div>
+</div>
+
+<div class="section section-locked" id="locked-cf-cp" style="border-left-color: #00B050;">
+  <h2>12. 📈 Bảng dòng tiền 30 năm – Có pin lưu</h2>
+  <div class="subtitle">Cùng dòng thu nhưng đầu tư ban đầu cao hơn do thêm chi phí pin lưu trữ.</div>
+  <div class="locked-content">
+    <div id="cashflow-cp">—</div>
+  </div>
+  <div class="lock-overlay">
+    <div class="lock-icon">📊</div>
+    <div class="lock-title">Bảng dòng tiền với pin lưu trữ</div>
+    <div class="lock-desc">Mô phỏng dòng tiền 30 năm cho phương án có pin lưu — giúp bạn chọn đúng dung lượng pin.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+  </div>
+</div>
+
+<div class="section section-locked" id="locked-rpt-editable" style="border-left-color: #f59e0b;">
+  <h2>13. 📝 Báo cáo PDF chuẩn (chỉnh sửa được)</h2>
+  <div class="subtitle">
+    Báo cáo tự động tổng hợp toàn bộ kết quả + lý do thuyết phục đầu tư. <strong>Bấm trực tiếp vào nội dung để chỉnh sửa</strong> (như Word) trước khi in/xuất PDF. Mọi chỉnh sửa được tự lưu trên trình duyệt.
+  </div>
+  <div class="locked-content">
+    <div id="rpt-editable-container" class="rpt-editable-wrapper">
+      <div class="rpt-editable-empty">📋 Vui lòng nhập đủ thông tin ở các bước trên để xem báo cáo tự động.</div>
+    </div>
+  </div>
+  <div class="lock-overlay">
+    <div class="lock-icon">📝</div>
+    <div class="lock-title">Báo cáo PDF chuyên nghiệp – Chỉnh sửa trực tiếp</div>
+    <div class="lock-desc">Báo cáo phân tích đầu tư đầy đủ + lý do thuyết phục lắp đặt + so sánh với gửi NH. Mở khoá để xem và chỉnh sửa nội dung trước khi xuất PDF.</div>
+    <button class="btn-unlock" onclick="openZaloModal()">
+      <span class="z-icon">Z</span> Mở khoá qua Zalo
+    </button>
+  </div>
+</div>
+
+
+</div>
+
+<!-- Zalo Modal -->
+<div class="zalo-modal-backdrop" id="zaloModal">
+  <div class="zalo-modal">
+    <button class="zalo-modal-close" onclick="closeZaloModal()" aria-label="Đóng modal Zalo" title="Đóng">×</button>
+    <h3>🔓 Mở khoá nội dung phân tích chuyên sâu</h3>
+    <p>Vui lòng thực hiện đầy đủ <strong>3 bước</strong> sau để mở khoá:</p>
+    <ol class="unlock-steps-v2">
+      <li><strong>Bước 1:</strong> Bấm nút Zalo bên dưới để mở chat.</li>
+      <li><strong>Bước 2:</strong> Nhập mật khẩu là <span class="pass-hint"><strong>"phat"</strong></span>.</li>
+      <li><strong>Bước 3:</strong> Quay lại trang, nhập mật khẩu vào ô bên dưới và bấm "Đăng nhập".</li>
+    </ol>
+    <a class="btn-zalo" href="https://zalo.me/0949117989" target="_blank" rel="noopener" onclick="markZaloOpened()">
+      💬 Bấm mở Zalo: 0949 117 989 →
+    </a>
+
+    <label class="zalo-pass-label" for="zalo-pass-input">🔑 Nhập mật khẩu:</label>
+    <input type="text" id="zalo-pass-input" class="zalo-pass-input" placeholder="Nhập mật khẩu nhận từ Zalo" autocomplete="off">
+    <div class="zalo-error-msg" id="zalo-error-msg"></div>
+
+    <div style="height: 10px;"></div>
+    <button class="btn-confirm-unlock" onclick="confirmUnlock()">🔓 Đăng nhập</button>
+
+    <div class="zalo-session-note">
+      ⚙️ <strong>Lưu ý:</strong> Sau khi mở khoá, mỗi lần bạn chỉnh sửa ô nhập liệu trong mục <strong>"Thông tin tiêu thụ điện sinh hoạt"</strong> sẽ tính 1 lượt. Khi đủ <strong>6 lượt</strong> (chế độ <em>"Đã có hoá đơn điện"</em>) hoặc <strong>5 lượt</strong> (chế độ <em>"Chưa có hoá đơn điện"</em>), trang sẽ tự động tải lại và bạn cần thực hiện lại các bước trên để mở khoá tiếp.
+    </div>
+  </div>
+</div>
+
+<!-- Timer hiển thị số lượt chỉnh sửa còn lại sau khi mở khoá -->
+<div class="unlock-timer" id="unlock-timer">
+  <span class="timer-icon">⚙️</span>Còn <span id="timer-text">—</span> lượt sửa ô nhập
+</div>
+
+<div class="footer">
+  <strong>Điện 1 pha Sinh hoạt</strong> · Biểu giá 6 bậc theo QĐ 1279/QĐ-BCT 09/5/2025 (hiệu lực 10/5/2025) · VAT 8%<br>
+  <span style="font-size: 12px; opacity: 0.8;">Kết quả mang tính tham khảo. Liên hệ chuyên gia để được tư vấn chi tiết.</span>
+</div>
+
+<!-- ★ FLOATING ZALO WIDGET (sticky bên phải, chỉ icon Zalo) -->
+<div class="zalo-widget" id="zalo-widget">
+  <button class="zw-toggle" id="zw-toggle" onclick="toggleZaloWidget()" title="Thu gọn / Mở rộng" aria-label="Thu gọn widget Zalo">
+    <span class="zw-toggle-icon">‹</span>
+  </button>
+  <div class="zw-content">
+    <a class="zw-btn zw-btn-zalo" href="https://zalo.me/0949117989" target="_blank" rel="noopener" title="Chat Zalo 0949 117 989">
+      <span class="zw-icon zw-icon-zalo">Z</span>
+      <span class="zw-label">Chat Zalo</span>
+      <span class="zw-phone-mini">0949 117 989</span>
+    </a>
+  </div>
+</div>
+
+<script>
+function toggleZaloWidget() {
+  var w = document.getElementById('zalo-widget');
+  if (!w) return;
+  w.classList.toggle('zw-collapsed');
+  try { localStorage.setItem('zw_collapsed', w.classList.contains('zw-collapsed') ? '1' : '0'); } catch(e) {}
+}
+(function() {
+  try {
+    var w = document.getElementById('zalo-widget');
+    if (!w) return;
+    if (localStorage.getItem('zw_collapsed') === '1') w.classList.add('zw-collapsed');
+  } catch(e) {}
+})();
+</script>
+
+<script src="engine.js"></script>
+<script src="onboarding.js"></script>
+<script>
+// ============================================================
+// LOGIC CHO PAGE 1 PHA SINH HOẠT
+// ============================================================
+
+// Chế độ nhập liệu: 'hoadon' (đã có hoá đơn) | 'dodien' (chưa có hoá đơn → đo Ampe)
+let billMode = 'hoadon';
+
+// ============================================================
+// ★ RESET FUNCTIONS (Q1 + Phương án B)
+// ============================================================
+// Reset 1 ô riêng (per-field) hoặc reset toàn bộ (toàn 6A + Mục 5 Pin + sliders)
+// ============================================================
+function resetField(fieldId) {
+  const el = document.getElementById(fieldId);
+  if (!el) return;
+  el.value = '';
+  // Reset timestamp triangle nếu là ô tam giác
+  if (fieldId === 'tech-ac-manual') triangleState.lastEdit.ac = 0;
+  if (fieldId === 'tech-dc-manual') triangleState.lastEdit.dc = 0;
+  if (fieldId === 'tech-ilr-manual') {
+    triangleState.lastEdit.ilr = 0;
+    el.value = '1.2';   // default ILR
+  }
+  if (fieldId === 'tech-pin-manual' && typeof setPinKwhEverywhere === 'function') {
+    setPinKwhEverywhere(userPinKwh, 'system');
+  }
+  if (typeof calculate === 'function') calculate();
+}
+
+function resetAllTechFields() {
+  if (!confirm('Đặt lại toàn bộ tinh chỉnh về Auto?\n\nViệc này sẽ:\n• Xoá các ô override AC, DC, ILR, Pin, Số tấm trong Section 6A\n• Reset Pin Mục 5 về giá trị mặc định\n• Reset các slider (% phủ hoá đơn, panel preset, pin coverage)\n• Không ảnh hưởng dữ liệu nhập ở Mục 1-4\n\nBạn chắc chắn?')) {
+    return;
+  }
+
+  // 1. Reset 5 ô override 6A
+  ['tech-ac-manual','tech-dc-manual','tech-panels-manual','tech-pin-manual'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const ilrEl = document.getElementById('tech-ilr-manual');
+  if (ilrEl) ilrEl.value = '1.2';   // default
+
+  // 2. Reset triangle state
+  triangleState.lastEdit = { ac: 0, dc: 0, ilr: 0 };
+
+  // 3. Reset Pin Mục 5 về default
+  userPinKwh = 5.0;
+  const pinInp = document.getElementById('pinKwhInput');
+  if (pinInp) pinInp.value = '5';
+
+  // 4. Reset các slider
+  // - bill-coverage-slider (% phủ hoá đơn): default 75%
+  billCoverage = 0.75;
+  if (typeof setBillCoverage === 'function') setBillCoverage(75);
+  // - panel preset: default 620W
+  document.querySelectorAll('#panel-presets .panel-preset-btn').forEach(b => b.classList.remove('active'));
+  const defaultPanelBtn = document.querySelector('#panel-presets .panel-preset-btn[data-watt="620"]');
+  if (defaultPanelBtn) defaultPanelBtn.click();
+  // - pin coverage slider: default 100%
+  document.querySelectorAll('#pin-slider .pin-btn').forEach(b => b.classList.remove('active'));
+  const defaultPinBtn = document.querySelector('#pin-slider .pin-btn[data-cov="100"]');
+  if (defaultPinBtn) defaultPinBtn.click();
+  // - RTE preset: default 95%
+  document.querySelectorAll('#rte-presets .rte-preset-btn').forEach(b => b.classList.remove('active'));
+  const defaultRteBtn = document.querySelector('#rte-presets .rte-preset-btn[data-rte="0.95"]');
+  if (defaultRteBtn) defaultRteBtn.click();
+
+  // 5. Re-disable advanced toggle cho ô số tấm (nếu đang mở)
+  const panelsInp = document.getElementById('tech-panels-manual');
+  const panelsBadge = document.getElementById('panels-mode-badge');
+  const panelsToggle = document.getElementById('panels-advanced-toggle');
+  if (panelsInp) {
+    panelsInp.readOnly = true;
+    panelsInp.style.background = '#f3f4f6';
+    panelsInp.style.cursor = 'not-allowed';
+  }
+  if (panelsBadge) panelsBadge.textContent = '(tự động)';
+  if (panelsToggle) panelsToggle.textContent = 'Tinh chỉnh nâng cao';
+
+  if (typeof calculate === 'function') calculate();
+
+  // Toast thành công
+  showSnapToast({ status: 'ideal', message: 'Đã đặt lại toàn bộ về Auto' });
+}
+
+function togglePanelsAdvanced() {
+  const inp = document.getElementById('tech-panels-manual');
+  const badge = document.getElementById('panels-mode-badge');
+  const toggle = document.getElementById('panels-advanced-toggle');
+  if (!inp) return;
+  const isReadonly = inp.readOnly;
+  if (isReadonly) {
+    inp.readOnly = false;
+    inp.style.background = '';
+    inp.style.cursor = '';
+    if (badge) { badge.textContent = '(nhập tay)'; badge.style.color = '#dc2626'; }
+    if (toggle) toggle.textContent = 'Trở về tự động';
+    inp.focus();
+  } else {
+    inp.readOnly = true;
+    inp.style.background = '#f3f4f6';
+    inp.style.cursor = 'not-allowed';
+    inp.value = '';
+    if (badge) { badge.textContent = '(tự động)'; badge.style.color = '#6b7280'; }
+    if (toggle) toggle.textContent = 'Tinh chỉnh nâng cao';
+    if (typeof calculate === 'function') calculate();
+  }
+}
+
+// Note: toggleDownsizingCollapse() được định nghĩa trong engine.js
+// (bao gồm cả localStorage persist) → không cần redefine ở đây
+
+// ============================================================
+// ★ INJECT ICON ↺ vào mỗi ô override khi user đã chỉnh
+// ============================================================
+function injectResetIcons() {
+  const fields = ['tech-ac-manual', 'tech-dc-manual', 'tech-ilr-manual', 'tech-pin-manual', 'tech-panels-manual'];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.parentElement.querySelector('.btn-reset-field')) return;
+    const btn = document.createElement('button');
+    btn.className = 'btn-reset-field';
+    btn.type = 'button';
+    btn.textContent = '↺';
+    btn.title = 'Đặt lại ô này về Auto';
+    btn.style.cssText = `
+      position: absolute; right: 8px; top: 32px;
+      width: 22px; height: 22px; border: none; background: #fee2e2;
+      color: #dc2626; border-radius: 50%; font-size: 13px; font-weight: bold;
+      cursor: pointer; padding: 0; line-height: 1;
+      display: none; z-index: 5;
+    `;
+    btn.addEventListener('click', (e) => { e.preventDefault(); resetField(id); });
+    el.parentElement.style.position = 'relative';
+    el.parentElement.appendChild(btn);
+
+    const updateVisibility = () => {
+      const v = el.value;
+      const hasValue = v !== '' && v !== null && v !== undefined;
+      // ILR mặc định = 1.2 → không hiện ↺
+      const isILRDefault = id === 'tech-ilr-manual' && Math.abs(parseFloat(v) - 1.2) < 0.001;
+      // Pin BESS sync với userPinKwh → chỉ hiện ↺ khi khác default
+      const isPinDefault = id === 'tech-pin-manual' && Math.abs(parseFloat(v) - userPinKwh) < 0.01;
+      btn.style.display = (hasValue && !isILRDefault) ? 'block' : 'none';
+    };
+    el.addEventListener('input', updateVisibility);
+    el.addEventListener('blur', updateVisibility);
+    setTimeout(updateVisibility, 50);
+  });
+}
+
+// ============================================================
+// ★ INVERTER DATABASE 2026 — danh sách biến tần thị trường VN
+// ============================================================
+// type 'single' = 1 biến tần có công suất AC này
+// type 'combo'  = ghép song song nhiều biến tần để đạt tổng AC này
+//                 (vì thị trường không có single-unit ở mức đó)
+// ============================================================
+const INVERTER_DB_1P = [
+  // Single units (Sungrow, Deye, Solis, Huawei…)
+  { ac: 1.5,  type: 'single' },  { ac: 2,    type: 'single' },
+  { ac: 2.5,  type: 'single' },  { ac: 3,    type: 'single' },
+  { ac: 3.6,  type: 'single' },  { ac: 4,    type: 'single' },
+  { ac: 4.6,  type: 'single' },  { ac: 5,    type: 'single' },
+  { ac: 6,    type: 'single' },  { ac: 7,    type: 'single' },
+  { ac: 8,    type: 'single' },  { ac: 9,    type: 'single' },
+  { ac: 10,   type: 'single' },  { ac: 11.4, type: 'single' },
+  { ac: 12,   type: 'single' },  { ac: 15,   type: 'single' },
+  // Combo (ghép song song — chỉ thêm mức KHÔNG có single)
+  { ac: 16,   type: 'combo', combo: '2 × 8 kW' },
+  { ac: 18,   type: 'combo', combo: '2 × 9 hoặc 3 × 6 kW' },
+  { ac: 20,   type: 'combo', combo: '2 × 10 kW' },
+  { ac: 22.8, type: 'combo', combo: '2 × 11.4 kW' },
+  { ac: 24,   type: 'combo', combo: '2 × 12 hoặc 3 × 8 kW' },
+  { ac: 30,   type: 'combo', combo: '2 × 15 hoặc 3 × 10 kW' }
+];
+const INVERTER_DB_3P = [
+  // Single units (Sungrow SG, Deye SUN, Solis, Huawei SUN2000…)
+  { ac: 3,   type: 'single' },  { ac: 4,   type: 'single' },
+  { ac: 5,   type: 'single' },  { ac: 6,   type: 'single' },
+  { ac: 8,   type: 'single' },  { ac: 10,  type: 'single' },
+  { ac: 12,  type: 'single' },  { ac: 15,  type: 'single' },
+  { ac: 17,  type: 'single' },  { ac: 20,  type: 'single' },
+  { ac: 25,  type: 'single' },  { ac: 30,  type: 'single' },
+  { ac: 33,  type: 'single' },  { ac: 36,  type: 'single' },
+  { ac: 40,  type: 'single' },  { ac: 50,  type: 'single' },
+  { ac: 60,  type: 'single' },  { ac: 75,  type: 'single' },
+  { ac: 80,  type: 'single' },  { ac: 100, type: 'single' },
+  { ac: 110, type: 'single' },  { ac: 125, type: 'single' },
+  { ac: 150, type: 'single' },  { ac: 200, type: 'single' },
+  { ac: 250, type: 'single' },  { ac: 300, type: 'single' },
+  { ac: 350, type: 'single' },
+  // Combo — chỉ mức KHÔNG có single tương đương
+  { ac: 220, type: 'combo', combo: '2 × 110 kW' },
+  // Utility-scale combo cho DN cực lớn (>300 kWp DC)
+  { ac: 400, type: 'combo', combo: '2 × 200 kW' },
+  { ac: 500, type: 'combo', combo: '2 × 250 kW' },
+  { ac: 600, type: 'combo', combo: '2 × 300 kW' },
+  { ac: 700, type: 'combo', combo: '2 × 350 kW' },
+  { ac: 750, type: 'combo', combo: '3 × 250 kW' },
+  { ac: 1000, type: 'combo', combo: '4 × 250 kW hoặc 2 × 500 kW' }
+];
+
+// ============================================================
+// ★ SNAP ALGORITHM — Round to Nearest by ILR Target (Q4/Q6/Q7/Q8)
+// ============================================================
+// Quy tắc (đã thống nhất):
+//   - ILR thực phải nằm trong [ILR_MIN, ILR_MAX] = [1.0, 1.5]
+//   - Trong các candidate thoả, chọn AC có ILR thực GẦN ilrTarget nhất
+//   - Tie-breaker: AC nhỏ nhất (rẻ hơn — chuẩn ngành undersize)
+//   - Tie-breaker phụ: ưu tiên 'single' over 'combo' nếu cùng AC
+// ============================================================
+const ILR_MIN = 1.0;
+const ILR_MAX = 1.5;
+const ILR_HARDWARE_LIMIT = 1.55;   // Theo SolarEdge/Sungrow datasheet
+
+function getInverterDB(phaseType) {
+  return phaseType === '3pha' ? INVERTER_DB_3P : INVERTER_DB_1P;
+}
+
+function snapACByILRTarget(dc, ilrTarget, phaseType) {
+  const db = getInverterDB(phaseType);
+  if (!(dc > 0) || !(ilrTarget > 0)) {
+    return { ac: 0, type: 'invalid', ilrActual: 0, status: 'error', message: 'DC hoặc ILR không hợp lệ' };
+  }
+  // ★ FIX 2026-05: Guard ILR target trong range vật lý [1.0, 1.6]
+  // Ngoài range = user gõ nhầm hoặc tham số kỳ lạ → trả error rõ ràng
+  // isFinite check để catch NaN, Infinity
+  if (!isFinite(ilrTarget) || ilrTarget < 1.0 || ilrTarget > 1.6) {
+    return {
+      ac: 0, type: 'invalid', ilrActual: 0, status: 'error',
+      message: 'ILR mục tiêu ' + ilrTarget.toFixed(2) + ' ngoài range hợp lệ [1.0, 1.6]'
+    };
+  }
+
+  // Tính ILR thực cho từng candidate
+  const candidates = db.map(item => ({
+    ...item,
+    ilrActual: dc / item.ac,
+    diff: Math.abs((dc / item.ac) - ilrTarget)
+  }));
+
+  // 1. Ưu tiên candidate có ILR thực ∈ [ILR_MIN, ILR_MAX]
+  let valid = candidates.filter(c => c.ilrActual >= ILR_MIN && c.ilrActual <= ILR_MAX);
+
+  let status = 'ideal';
+  if (valid.length === 0) {
+    // 2. Mở rộng range tới hardware limit nếu không có candidate ideal
+    valid = candidates.filter(c => c.ilrActual >= 0.85 && c.ilrActual <= ILR_HARDWARE_LIMIT);
+    status = 'warning';
+  }
+
+  if (valid.length === 0) {
+    // 3. Vẫn không có → DC quá lớn hoặc quá nhỏ so với list
+    const fallback = candidates.reduce((best, c) => c.diff < best.diff ? c : best);
+    return {
+      ac: fallback.ac, type: fallback.type, combo: fallback.combo,
+      ilrActual: fallback.ilrActual, status: 'error',
+      message: `DC = ${dc.toFixed(1)} kWp vượt range list — cân nhắc đổi cấu hình`
+    };
+  }
+
+  // Sort theo (diff ILR target → tăng dần) → (AC → tăng dần) → (single trước combo)
+  valid.sort((a, b) => {
+    if (Math.abs(a.diff - b.diff) > 0.001) return a.diff - b.diff;
+    if (Math.abs(a.ac - b.ac) > 0.01)     return a.ac - b.ac;
+    if (a.type === 'single' && b.type === 'combo') return -1;
+    if (a.type === 'combo' && b.type === 'single') return 1;
+    return 0;
+  });
+
+  const best = valid[0];
+  // ★ FIX 2026-05: Detect "oversized" (biến tần lớn hơn cần thiết → ILR thực < 1.0)
+  let finalStatus = status;
+  let extraMsg = '';
+  if (best.ilrActual < 1.0) {
+    finalStatus = 'oversized';
+    extraMsg = ' ⚠️ Biến tần đang non-tải (ILR < 1.0)';
+  } else if (best.ilrActual > 1.3 && best.ilrActual <= 1.55) {
+    extraMsg = ' ⚠️ Clipping ~' + ((best.ilrActual - 1.2) * 5).toFixed(1) + '% sản lượng';
+  }
+  return {
+    ac: best.ac,
+    type: best.type,
+    combo: best.combo,
+    ilrActual: best.ilrActual,
+    status: finalStatus,
+    message: (best.type === 'combo'
+      ? `Ghép ${best.combo} (tổng ${best.ac} kW) · ILR thực ${best.ilrActual.toFixed(2)}`
+      : `Biến tần ${best.ac} kW (single) · ILR thực ${best.ilrActual.toFixed(2)}`) + extraMsg
+  };
+}
+
+// ============================================================
+// ★ TOAST hiển thị thông báo snap (auto-hide sau 4 giây)
+// ============================================================
+function showSnapToast(snapResult) {
+  if (!snapResult || snapResult.status === 'error') return;
+  let toast = document.getElementById('snap-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'snap-toast';
+    toast.style.cssText = `
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1f2937; color: #fff; padding: 12px 20px;
+      border-radius: 8px; font-size: 13px; z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2); max-width: 90vw;
+      opacity: 0; transition: opacity 0.3s;
+    `;
+    document.body.appendChild(toast);
+  }
+  const icon = snapResult.status === 'ideal' ? '✓' :
+               snapResult.status === 'oversized' ? '⚠️' :
+               snapResult.status === 'warning' ? '⚠️' : '❌';
+  const bg = snapResult.status === 'ideal' ? '#1f2937' :
+             snapResult.status === 'oversized' ? '#b45309' :
+             snapResult.status === 'warning' ? '#b45309' : '#991b1b';
+  toast.style.background = bg;
+  toast.innerHTML = icon + ' ' + snapResult.message;
+  toast.style.opacity = '1';
+  clearTimeout(window._snapToastTimer);
+  window._snapToastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 4000);
+}
+
+// ============================================================
+// ★ LAST-EDITED WINS — Ràng buộc DC ↔ AC ↔ ILR (Q2)
+// ============================================================
+// Quan hệ toán học: DC = AC × ILR
+// Quy tắc: khi user gõ vào 1 ô → giữ 2 ô được edit gần đây nhất,
+//          ô còn lại (cũ nhất) tự động cập nhật.
+// Tie-breaker (khi 2 ô cùng chưa edit): giữ ILR làm anchor.
+// ============================================================
+const triangleState = {
+  lastEdit: { ac: 0, dc: 0, ilr: 0 },
+  syncing: false   // tránh loop khi mình tự set value
+};
+
+function recordTriangleEdit(field) {
+  triangleState.lastEdit[field] = Date.now();
+}
+
+function recomputeTriangle(triggerField) {
+  if (triangleState.syncing) return;   // tránh recursion
+
+  const acEl  = document.getElementById('tech-ac-manual');
+  const dcEl  = document.getElementById('tech-dc-manual');
+  const ilrEl = document.getElementById('tech-ilr-manual');
+  if (!acEl || !dcEl || !ilrEl) return;
+
+  const ac  = parseFloat(acEl.value);
+  const dc  = parseFloat(dcEl.value);
+  const ilr = parseFloat(ilrEl.value);
+
+  // Cần ít nhất 2 ô có giá trị hợp lệ để derive ô thứ 3
+  const validFields = [];
+  if (isFinite(ac) && ac > 0)   validFields.push('ac');
+  if (isFinite(dc) && dc > 0)   validFields.push('dc');
+  if (isFinite(ilr) && ilr > 0) validFields.push('ilr');
+  if (validFields.length < 2) return;
+
+  // Sắp xếp các field theo lastEdit (gần đây nhất → đầu)
+  // Tie-breaker: nếu cùng lastEdit = 0 → ưu tiên ILR > AC > DC (ILR là tham số kỹ thuật)
+  const PRIORITY = { ilr: 3, ac: 2, dc: 1 };
+  const fieldsByRecent = ['ac', 'dc', 'ilr'].sort((a, b) => {
+    if (triangleState.lastEdit[a] !== triangleState.lastEdit[b]) {
+      return triangleState.lastEdit[b] - triangleState.lastEdit[a];
+    }
+    return PRIORITY[b] - PRIORITY[a];
+  });
+
+  // Ô cũ nhất = field nào không nằm trong 2 ô đầu của fieldsByRecent
+  const oldestField = fieldsByRecent[2];
+
+  // Tính giá trị mới cho oldestField
+  triangleState.syncing = true;
+  try {
+    if (oldestField === 'dc') {
+      const newDC = ac * ilr;
+      dcEl.value = newDC.toFixed(2);
+    } else if (oldestField === 'ac') {
+      const newAC = dc / ilr;
+      acEl.value = newAC.toFixed(2);
+    } else if (oldestField === 'ilr') {
+      if (ac > 0) {
+        const newILR = dc / ac;
+        ilrEl.value = newILR.toFixed(2);
+      }
+    }
+  } finally {
+    triangleState.syncing = false;
+  }
+}
+
+// ★ BESS-V2: User nhập trực tiếp dung lượng pin (kWh), không còn slider %.
+//   nightCoverage được DERIVE từ userPinKwh để engine vẫn chạy đúng.
+let userPinKwh = 5.0;        // mặc định 5 kWh (pin LFP phổ biến nhất thị trường)
+let nightCoverage = 1.0;     // sẽ được tính lại trong calculate() dựa trên userPinKwh
+
+// Mức phủ hoá đơn điện/tháng (0.3 → 1.0) — mặc định 100% = solar thay thế toàn bộ
+// ★ Default = 75% (sweet spot cho hệ CÓ pin lưu trữ — hybrid).
+//   Hệ KHÔNG pin sẽ tự reset xuống 40% trong logic dưới (xem useBattery toggle).
+let billCoverage = 0.75;
+
+function setBillMode(mode) {
+  billMode = mode;
+  document.querySelectorAll('[data-billmode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.billmode === mode);
+  });
+  document.getElementById('bill-block-hoadon').style.display  = (mode === 'hoadon')   ? '' : 'none';
+  document.getElementById('bill-block-dodien').style.display  = (mode === 'dodien')   ? '' : 'none';
+  document.getElementById('bill-block-newhouse').style.display = (mode === 'newhouse') ? '' : 'none';
+
+  const lbl = document.getElementById('label-avgBill');
+  const sub = document.getElementById('out-kwhMonthSub');
+  if (mode === 'hoadon') {
+    lbl.textContent = 'TB hoá đơn/tháng';
+    sub.textContent = 'Tính ngược qua biểu giá 6 bậc';
+  } else if (mode === 'dodien') {
+    lbl.textContent = 'Ước tính tiền điện/tháng';
+    sub.textContent = 'Tính từ dòng điện × thời lượng × 30 ngày';
+  } else {
+    // newhouse
+    lbl.textContent = 'Ước tính tiền điện/tháng';
+    sub.textContent = 'Ước = kWp × giờ full tải × 30 × đơn giá';
+  }
+  calculate();
+  if (typeof updateLockCounterDisplay === 'function') updateLockCounterDisplay();
+}
+
+// ============================================================
+// ★ BESS-V2 (UI 2026): Pin input handlers — thay slider %
+// ============================================================
+// ============================================================
+// ★ HÀM TRUNG TÂM ĐỒNG BỘ PIN (SYNC 2 CHIỀU — FIX 2026-05)
+// ============================================================
+// Có 2 ô input pin trong UI:
+//   - 'pinKwhInput'    ở Mục 5 (input chính cho khách hàng)
+//   - 'tech-pin-manual' ở Section 6A (override kỹ thuật)
+//
+// Trước fix: 2 ô độc lập, tech-pin-manual có priority override
+// → User confuse khi 2 nơi hiển thị 2 giá trị khác nhau.
+//
+// Sau fix: 1 nguồn truth duy nhất = userPinKwh
+//   - Bất kỳ ô nào thay đổi → cập nhật userPinKwh + sync ô còn lại
+//   - Bỏ qua ô đang được focus (để không nhảy con trỏ khi user gõ)
+//   - Tránh loop vô hạn bằng cách check giá trị đã đồng bộ chưa
+// ============================================================
+function setPinKwhEverywhere(val, source) {
+  // source = 'main' | 'tech' | 'auto' | 'system' (để debug + skip self-sync)
+  const v = Math.max(0, Math.min(100, parseFloat(val) || 0));
+  userPinKwh = v;
+
+  // Đồng bộ cả 2 ô input — bỏ qua ô đang focus + ô đã đồng bộ
+  const syncTargets = ['pinKwhInput', 'tech-pin-manual'];
+  syncTargets.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (document.activeElement === el) return;                    // user đang gõ → skip
+    const cur = parseFloat(el.value);
+    if (isFinite(cur) && Math.abs(cur - v) < 0.01) return;        // đã sync rồi → skip
+    el.value = v;
+  });
+
+  calculate();
+}
+
+// Backward-compat alias — code cũ vẫn gọi setPinKwh() được
+function setPinKwh(val) {
+  return setPinKwhEverywhere(val, 'main');
+}
+
+function adjustPinKwh(delta) {
+  const inp = document.getElementById('pinKwhInput');
+  const cur = inp ? parseFloat(inp.value) || 0 : userPinKwh;
+  setPinKwh(cur + delta);
+}
+
+function autoFillPinKwh() {
+  // Lấy giá trị "Pin khuyến nghị" làm mặc định
+  // Logic mới: pinRecommend = min(pin_byNightDemand, pin_byChargeMax)
+  //   - pin_byNightDemand = nightLoad / (DoD × RTE × kTemp)
+  //   - pin_byChargeMax   = (excessDay × √RTE) / DoD
+  // → đây là pin tối ưu: vừa đủ xả phục vụ đêm, vừa không quá lớn
+  //   để solar dư có thể sạc đầy mỗi ngày.
+  const rec = window._lastPinRecommend || 0;
+  if (rec <= 0) {
+    alert('Vui lòng nhập đủ thông tin tiêu thụ điện ở Mục 1 trước khi bấm Auto.');
+    return;
+  }
+  // Làm tròn 0.5 kWh cho gọn (phù hợp quy cách thị trường)
+  const rounded = Math.round(rec * 2) / 2;
+  setPinKwh(rounded);
+}
+
+function updateBessStatusBox(pinDemand, pinRecommend, pinUser, pinByNightDemand, pinByChargeMax) {
+  // Pin theo nhu cầu = nightLoadScaled (kWh năng lượng đêm — ĐỀ BÀI)
+  safeSetText('bess-pin-demand', pinDemand > 0 ? fmtNum(pinDemand, 1) + ' kWh' : '— kWh');
+  // Pin khuyến nghị = min(pin_byNightDemand, pin_byChargeMax) — kWh nominal tối ưu
+  safeSetText('bess-pin-recommend', pinRecommend > 0 ? fmtNum(pinRecommend, 1) + ' kWh' : '— kWh');
+  // Lưu vào window cho Auto button
+  window._lastPinRecommend = pinRecommend;
+
+  // 3 trạng thái real-time
+  const box = document.getElementById('bess-status-box');
+  const realtime = document.getElementById('bess-status-realtime');
+  const iconEl = document.getElementById('bess-status-icon');
+  const msgEl = document.getElementById('bess-status-msg');
+
+  if (!box || !realtime) return;
+
+  // Reset CSS classes
+  box.classList.remove('bess-status-ok', 'bess-status-over', 'bess-status-small');
+
+  if (!(pinUser > 0)) {
+    if (iconEl) iconEl.textContent = '💡';
+    if (msgEl) msgEl.innerHTML = 'Bạn đang chọn <strong>không pin</strong> — chỉ dùng solar trực tiếp ban ngày.';
+    return;
+  }
+  if (!(pinRecommend > 0)) {
+    if (iconEl) iconEl.textContent = '⏳';
+    if (msgEl) msgEl.innerHTML = 'Đang chờ thông tin solar (mái + giờ nắng) để tính khuyến nghị...';
+    return;
+  }
+
+  const ratio = pinUser / pinRecommend;
+  if (ratio < 0.5) {
+    // 💡 Pin nhỏ <50% khuyến nghị
+    box.classList.add('bess-status-small');
+    if (iconEl) iconEl.textContent = '💡';
+    if (msgEl) msgEl.innerHTML =
+      '<strong>Pin chọn (' + fmtNum(pinUser, 1) + ' kWh) nhỏ hơn 50% khuyến nghị</strong> (' +
+      fmtNum(pinRecommend, 1) + ' kWh) — bạn vẫn còn cơ hội tiết kiệm thêm. ' +
+      'Cân nhắc tăng pin để tận dụng tối đa solar dư.';
+  } else if (ratio <= 1.10) {
+    // ✅ Đạt
+    box.classList.add('bess-status-ok');
+    if (iconEl) iconEl.textContent = '✅';
+    if (msgEl) msgEl.innerHTML =
+      '<strong>Đạt</strong> — Pin ' + fmtNum(pinUser, 1) + ' kWh nằm trong ngưỡng tối ưu (' +
+      'khuyến nghị ' + fmtNum(pinRecommend, 1) + ' kWh). Pin sẽ được sạc đầy mỗi ngày.';
+  } else {
+    // ❌ Vượt — xác định nguyên nhân cap để message chính xác
+    const overPct = Math.round((ratio - 1) * 100);
+    const fillPct = Math.round((1 / ratio) * 100);
+    box.classList.add('bess-status-over');
+    if (iconEl) iconEl.textContent = '❌';
+
+    // pinRecommend = min(pin_byNightDemand, pin_byChargeMax)
+    // Nếu cap bởi pin_byChargeMax → solar dư không đủ sạc → "vượt năng lực sạc"
+    // Nếu cap bởi pin_byNightDemand → nhu cầu đêm nhỏ hơn → "vượt nhu cầu xả"
+    const cappedByCharge = (pinByChargeMax > 0 && pinByNightDemand > 0)
+      ? (pinByChargeMax <= pinByNightDemand)
+      : false;
+
+    let causeMsg;
+    if (cappedByCharge) {
+      causeMsg = '<strong>Vượt năng lực sạc ' + overPct + '%</strong> — Pin ' + fmtNum(pinUser, 1) + ' kWh ' +
+        'lớn hơn khuyến nghị (' + fmtNum(pinRecommend, 1) + ' kWh). ' +
+        'Mỗi ngày solar dư chỉ nạp được ~' + fillPct + '% pin. Cân nhắc giảm pin xuống ≤ ' +
+        fmtNum(pinRecommend, 1) + ' kWh, hoặc tăng DC ở Mục 6B (downsizing) để có thêm solar dư.';
+    } else {
+      causeMsg = '<strong>Vượt nhu cầu xả ' + overPct + '%</strong> — Pin ' + fmtNum(pinUser, 1) + ' kWh ' +
+        'lớn hơn khuyến nghị (' + fmtNum(pinRecommend, 1) + ' kWh). ' +
+        'Nhu cầu điện đêm nhỏ, pin xả không hết mỗi đêm → tỷ lệ tận dụng chỉ ~' + fillPct + '%. ' +
+        'Cân nhắc giảm pin xuống ≤ ' + fmtNum(pinRecommend, 1) + ' kWh.';
+    }
+    if (msgEl) msgEl.innerHTML = causeMsg;
+  }
+}
+
+function setBillCoverage(covPct) {
+  // ★ Lý do CAP MAX = 90%: ngăn user overdesign vào Bậc 1-2 EVN (giá rẻ).
+  //   Cố cắt 100% sẽ kéo ROI tụt mạnh do vốn pin/DC tăng phi tuyến trong khi
+  //   tiền tiết kiệm thêm chỉ còn vài %.
+  const CAP_MAX = 90;
+  const CAP_MIN = 30;
+  const RED_THRESHOLD = 80;  // > 80% → vào vùng cảnh báo
+  const pct = Math.min(CAP_MAX, Math.max(CAP_MIN, parseFloat(covPct) || 75));
+  // Hỗ trợ % lẻ (VD 45, 55) - chỉ làm tròn để hiển thị
+  billCoverage = pct / 100;
+  safeSetText('cov-bill-badge', Math.round(pct) + '%');
+  // Đồng bộ thanh trượt liên tục
+  const rangeInp = document.getElementById('bill-coverage-range');
+  if (rangeInp && Math.abs(parseFloat(rangeInp.value) - pct) > 0.5) rangeInp.value = Math.round(pct);
+  // Highlight nút gần nhất nếu khớp chính xác, bỏ hết nếu là % lẻ
+  const pctInt = Math.round(pct);
+  document.querySelectorAll('#bill-coverage-slider .bill-cov-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.pct, 10) === pctInt);
+  });
+  // ★ Cảnh báo động: hiện warning-box khi vào vùng đỏ
+  const warnBox = document.getElementById('cov-warning-box');
+  if (warnBox) warnBox.style.display = (pct > RED_THRESHOLD) ? 'block' : 'none';
+  // ★ Highlight badge theo zone
+  const badge = document.getElementById('cov-bill-badge');
+  if (badge) {
+    badge.classList.remove('cov-badge-green', 'cov-badge-yellow', 'cov-badge-red');
+    if (pct <= 70)        badge.classList.add('cov-badge-green');
+    else if (pct <= 80)   badge.classList.add('cov-badge-yellow');
+    else                  badge.classList.add('cov-badge-red');
+  }
+  calculate();
+}
+
+function calculate() {
+  // ====== 1. Tính kWh/tháng tuỳ theo chế độ ======
+  let kwhMonth = 0;
+  let avgBill = 0;
+  // newhouse mode-specific: bỏ qua logic auto hệ thống, dùng kWp user nhập
+  let newhouseKwp = 0, newhousePin = 0, newhouseFullLoadH = 0, newhouseAvgPriceUser = 0;
+
+  if (billMode === 'hoadon') {
+    const bill1 = num('bill1'), bill2 = num('bill2'), bill3 = num('bill3');
+    const bills = [bill1, bill2, bill3].filter(b => b > 0);
+    avgBill = bills.length > 0 ? bills.reduce((a, b) => a + b, 0) / bills.length : 0;
+    kwhMonth = avgBill > 0 ? kwhFromBill(avgBill, TIERS_SINHHOAT, VAT_SINHHOAT) : 0;
+  } else if (billMode === 'dodien') {
+    const amp = num('amp1');
+    const hoursUse = num('hoursUse1');
+    const cosPhi = num('cosPhi1') || 0.9;
+    const kwhDay = estimateKwhFromAmp('1pha', amp, hoursUse, 220, cosPhi);
+    kwhMonth = kwhDay * 30;
+    avgBill = kwhMonth > 0 ? billFromKwh(kwhMonth, TIERS_SINHHOAT, VAT_SINHHOAT) : 0;
+  } else {
+    // ===== newhouse mode =====
+    // Tính kwhMonth từ: kWp × giờ full tải × 30 ngày
+    // Tính avgBill từ: kwhMonth × đơn giá bình quân (auto tier-aware nếu user không nhập)
+    newhouseKwp = num('nh-kwp');
+    newhousePin = num('nh-pinKwh');
+    newhouseFullLoadH = num('nh-fullLoadHours') || 4;
+    newhouseAvgPriceUser = num('nh-avgPrice');
+
+    // Sync tỷ lệ ngày/đêm
+    const nhDayPct = num('nh-dayRatio') || 50;
+    const nhNightPctEl = document.getElementById('nh-nightRatio');
+    if (nhNightPctEl) nhNightPctEl.value = 100 - nhDayPct;
+
+    if (newhouseKwp > 0 && newhouseFullLoadH > 0) {
+      kwhMonth = newhouseKwp * newhouseFullLoadH * 30;
+      // Đơn giá: nếu user nhập tay → dùng nguyên; nếu không → tính tier-aware
+      if (newhouseAvgPriceUser > 0) {
+        avgBill = kwhMonth * newhouseAvgPriceUser;
+      } else {
+        avgBill = billFromKwh(kwhMonth, TIERS_SINHHOAT, VAT_SINHHOAT);
+        // Cập nhật placeholder cho ô đơn giá (auto)
+        const autoPrice = kwhMonth > 0 ? avgBill / kwhMonth : 0;
+        const nhPriceEl = document.getElementById('nh-avgPrice');
+        if (nhPriceEl && document.activeElement !== nhPriceEl) {
+          nhPriceEl.placeholder = autoPrice > 0 ? fmtNum(autoPrice, 0) : 'Auto';
+        }
+      }
+    }
+  }
+
+  const marginalPriceNoVat = kwhMonth > 0 ? marginalPrice(kwhMonth, TIERS_SINHHOAT) : 3460;
+  const marginalPriceVat = marginalPriceNoVat * (1 + VAT_SINHHOAT);
+
+  safeSetText('out-avgBill', avgBill > 0 ? fmtVND(avgBill) : '(chưa nhập)');
+  safeSetText('out-kwhMonth', kwhMonth > 0 ? fmtNum(kwhMonth, 0) + ' kWh' : '(chưa nhập)');
+  safeSetText('out-marginalPrice', fmtNum(marginalPriceVat, 0) + ' đ/kWh');
+
+  // ====== 1B. Tách sản lượng Bậc 1-5 vs Bậc 6 (chiến lược tiết kiệm) ======
+  const split = splitKwh5n6(kwhMonth);
+  safeSetText('out-kwh1to5', kwhMonth > 0 ? fmtNum(split.tier1to5, 0) + ' kWh' : '—');
+  safeSetText('out-kwh6', kwhMonth > 0 ? fmtNum(split.tier6, 0) + ' kWh' : '—');
+
+  // ====== 2. Thói quen ======
+  // newhouse: dùng ratio riêng từ input nh-dayRatio
+  // ★ FIX: 0 là giá trị HỢP LỆ; phân biệt 0 vs empty/NaN
+  let dayRatio;
+  if (billMode === 'newhouse') {
+    const nhDr = num('nh-dayRatio');
+    const nhDrValid = isFinite(nhDr) && nhDr >= 0 && nhDr <= 100;
+    dayRatio = nhDrValid ? (nhDr / 100) : 0.5;
+  } else {
+    dayRatio = Math.min(Math.max(num('dayRatio'), 0), 1);
+  }
+  const nightRatio = 1 - dayRatio;
+  const dayKwhMonth = kwhMonth * dayRatio;
+  const nightKwhMonth = kwhMonth * nightRatio;
+
+  safeSetText('out-nightRatio', fmtPercent(nightRatio, 0));
+  // ★ FIX: 0 kWh hợp lệ (khi user set dayRatio=0/1) — chỉ '—' khi NaN
+  safeSetText('out-dayKwh', isFinite(dayKwhMonth) ? fmtNum(dayKwhMonth, 0) + ' kWh' : '—');
+  // ★ MỚI: ô kWh/ngày = kWh/tháng ÷ 30
+  const outDayKwhDailyEl = document.getElementById('out-dayKwhDaily');
+  if (outDayKwhDailyEl) {
+    outDayKwhDailyEl.textContent = isFinite(dayKwhMonth) ? fmtNum(dayKwhMonth/30, 1) + ' kWh' : '—';
+  }
+
+  // ★ MỚI: Output ô "Tiêu thụ ban chiều tối" kế bên "Tiêu thụ ban ngày"
+  const outNightKwhEl = document.getElementById('out-nightKwh');
+  if (outNightKwhEl) {
+    outNightKwhEl.textContent = isFinite(nightKwhMonth) ? fmtNum(nightKwhMonth, 0) + ' kWh' : '—';
+  }
+  const outNightKwhDailyEl = document.getElementById('out-nightKwhDaily');
+  if (outNightKwhDailyEl) {
+    outNightKwhDailyEl.textContent = isFinite(nightKwhMonth) ? fmtNum(nightKwhMonth/30, 1) + ' kWh' : '—';
+  }
+
+  // ★ MỚI: Tách Bậc 6 theo ban ngày / chiều tối
+  const tier6Split = splitTier6ByDayNight(kwhMonth, dayRatio);
+  const outKwh6DayEl = document.getElementById('out-kwh6Day');
+  const outKwh6NightEl = document.getElementById('out-kwh6Night');
+  const outKwh6DayDailyEl = document.getElementById('out-kwh6DayDaily');
+  const outKwh6NightDailyEl = document.getElementById('out-kwh6NightDaily');
+  if (outKwh6DayEl) {
+    outKwh6DayEl.textContent = tier6Split.tier6 > 0 ? fmtNum(tier6Split.tier6Day, 0) + ' kWh' : '—';
+  }
+  if (outKwh6NightEl) {
+    outKwh6NightEl.textContent = tier6Split.tier6 > 0 ? fmtNum(tier6Split.tier6Night, 0) + ' kWh' : '—';
+  }
+  if (outKwh6DayDailyEl) {
+    outKwh6DayDailyEl.textContent = tier6Split.tier6 > 0 ? fmtNum(tier6Split.tier6Day/30, 1) + ' kWh' : '—';
+  }
+  if (outKwh6NightDailyEl) {
+    outKwh6NightDailyEl.textContent = tier6Split.tier6 > 0 ? fmtNum(tier6Split.tier6Night/30, 1) + ' kWh' : '—';
+  }
+
+  // ====== 3. Thông số hệ thống ======
+  const wattPanel = num('wattPanel');
+  // ★ MỚI: Đọc panelArea (m²/tấm) từ panel selector
+  const panelAreaRaw = num('panelArea');
+  const panelArea = (isFinite(panelAreaRaw) && panelAreaRaw >= 0.5 && panelAreaRaw <= 5.0) ? panelAreaRaw : null;
+  const roofArea = num('roofArea');
+  const roofRatio = num('roofRatio');
+  const sunHours = num('sunHours') || 4;
+
+  // ★ PR DROPDOWN + CUSTOM — guard NaN nếu prSelect.value invalid
+  const prSelectEl = document.getElementById('prSelect');
+  const prSelVal = prSelectEl ? prSelectEl.value : '0.83';
+  const prCustomVal = num('prCustom') || 0.83;
+  let PR_VALUE;
+  if (prSelVal === 'custom') {
+    PR_VALUE = prCustomVal;
+  } else {
+    const parsed = parseFloat(prSelVal);
+    PR_VALUE = (isFinite(parsed) && parsed > 0 && parsed <= 1) ? parsed : 0.83;
+  }
+
+  // ★ ILR LẤY TỪ Ô TRONG SECTION 6A (cạnh AC) — KHÔNG còn dropdown ở Section 3
+  const techIlrManual = num('tech-ilr-manual') || 1.2;
+  const ilr = (techIlrManual >= 1.0 && techIlrManual <= 1.6) ? techIlrManual : 1.2;
+  // L_clip = 0 (đã loại bỏ — công thức rút gọn E = P_DC × PSH × PR)
+  const lClip = 0;
+
+  const dod = num('dod') || 0.9;
+  // ★ MỚI (YC #2): RTE pin lấy từ input — bound an toàn [0.85, 1.0]
+  const rteInput = num('rte');
+  const rte = (rteInput >= 0.85 && rteInput <= 1.0) ? rteInput : 0.95;
+  const dgPV = num('dgPV');
+  const dgPin = num('dgPin');
+
+  const dayLoadKwh = dayKwhMonth > 0 ? dayKwhMonth / 30 : 0;
+  const nightLoadKwh = nightKwhMonth > 0 ? nightKwhMonth / 30 : 0;
+
+  // ============================================================
+  // ★ SINGLE SOURCE OF TRUTH: tier-aware target → applyEconomicScaling
+  // 1 pha có biểu giá luỹ tiến 6 bậc → solar cắt từ bậc 6 (đắt nhất) xuống.
+  // → Tính solarKwhTarget bằng helper tier-aware, sau đó delegate scaleFactor
+  //   cho engine.applyEconomicScaling (Mode B — pre-computed target).
+  // Giúp UI Mục 5 và engine dùng cùng nightLoadScaled.
+  // ============================================================
+  let _solarKwhTarget = kwhMonth;  // mặc định 100% (không scale)
+  if (billCoverage < 1.0 && avgBill > 0 && kwhMonth > 0) {
+    _solarKwhTarget = solarKwhFromTargetSavings(
+      avgBill * billCoverage, kwhMonth, TIERS_SINHHOAT, VAT_SINHHOAT
+    );
+  }
+  const scaling = applyEconomicScaling({
+    kwhMonth,
+    dayLoadKwh,
+    nightLoadKwh,
+    solarKwhTarget: _solarKwhTarget   // ★ Mode B
+  });
+  const scaleFactor      = scaling.scaleFactor;
+  const dayLoadScaled    = scaling.dayLoadScaled;
+  const nightLoadScaled  = scaling.nightLoadScaled;
+
+  // ====== ★ BESS-V2: Đọc dung lượng pin user nhập + suy ra nightCoverage ======
+  // Triết lý: User là người quyết định cuối cùng. Engine vẫn dùng nightCoverage
+  // (đã tồn tại sẵn trong systemSizing) nhưng giá trị này được DERIVE từ userPinKwh
+  // thay vì lấy từ slider %.
+  // Công thức ngược: nightCoverage = userPinKwh × DoD × RTE × kTemp / nightLoadScaled
+  const pinInputEl = document.getElementById('pinKwhInput');
+  if (pinInputEl) {
+    const inpVal = parseFloat(pinInputEl.value);
+    if (isFinite(inpVal) && inpVal >= 0) userPinKwh = inpVal;
+  }
+  const _kTempBess = 1.0;  // tạm cố định, có thể mở thành tham số tương lai
+  if (nightLoadScaled > 0) {
+    const pinFor100Pct = nightLoadScaled / (dod * rte * _kTempBess);  // pin cần để cov=100%
+    nightCoverage = pinFor100Pct > 0
+      ? Math.max(0, Math.min(5.0, userPinKwh / pinFor100Pct))   // cap 500% để engine không vỡ
+      : 0;
+  } else {
+    nightCoverage = 0;
+  }
+
+  // ★ CÔNG THỨC RÚT GỌN: E = P_DC × PSH × PR (không còn L_clip)
+  const sys = systemSizing({
+    wattPanel, panelArea, roofArea, roofRatio, sunHours,
+    dayLoadKwh: dayLoadScaled,
+    nightLoadKwh: nightLoadScaled,
+    dgPV, dgPin, dod,
+    nightCoverage: nightCoverage,
+    ILR: ilr,
+    PR: PR_VALUE,
+    RTE: rte,           // ★ MỚI: truyền RTE từ input
+    L_clip: 0
+    // ★ Công thức rút gọn E = P_DC × PSH × PR (không có L_clip)
+  });
+
+  // ★ FIX 2026-05: AUTO-SNAP AC về biến tần chuẩn thị trường VN
+  //    Để hệ AUTO ra AC trùng với khi user blur ô AC tay (nhất quán).
+  //    Sau snap: giữ lại bản gốc trong acInverterRaw để debug nếu cần.
+  if (sys.actualDC > 0 && typeof snapACByILRTarget === 'function') {
+    const snapResult = snapACByILRTarget(sys.actualDC, sys.ILR, '1pha');
+    if (snapResult && snapResult.ac > 0 && snapResult.status !== 'error') {
+      sys.acInverterRaw = sys.acInverter;   // giữ ceil() gốc
+      sys.acInverter = snapResult.ac;
+      sys.snapType = snapResult.type;
+      sys.snapCombo = snapResult.combo || null;
+      sys.snapStatus = snapResult.status;
+    }
+  }
+
+  // ============================================================
+  // ★ BESS-V2 (REVISED 2026): 2 con số tham chiếu cho UI
+  // ============================================================
+  // 1) PIN NHU CẦU = nightLoadScaled
+  //    Ý nghĩa vật lý: kWh năng lượng có ích cần phục vụ đêm/ngày.
+  //    Đây là ĐỀ BÀI (input từ thói quen sử dụng), không cần phép tính.
+  //
+  // 2) PIN KHUYẾN NGHỊ = min(pin_byNightDemand, pin_byChargeMax)
+  //    Dung lượng pin nominal (kWh) tối ưu kinh tế, thoả mãn ĐỒNG THỜI:
+  //
+  //    Ràng buộc A — Đủ XẢ phục vụ đêm:
+  //       pin × DoD × RTE × kTemp ≥ nightLoadScaled
+  //       → pin_byNightDemand = nightLoadScaled / (DoD × RTE × kTemp)
+  //
+  //    Ràng buộc B — Solar dư SẠC đầy được mỗi ngày:
+  //       pin × DoD ≤ excessDay × η_charge      (η_charge ≈ √RTE — chỉ 1 chiều)
+  //       → pin_byChargeMax = (excessDay × √RTE) / DoD
+  //
+  //    Lấy min() để TRÁNH OVERSIZE ở cả 2 chiều:
+  //      - pin > pin_byChargeMax → sạc không đầy → lãng phí dung lượng pin
+  //      - pin > pin_byNightDemand → xả không hết → lãng phí dung lượng pin
+  //
+  //    LƯU Ý vật lý: dùng √RTE (η_charge) ở chiều sạc, KHÔNG dùng RTE
+  //    round-trip — vì excess chỉ đi vào pin, chưa qua chu trình xả.
+  // ============================================================
+  const pinDemandRef = nightLoadScaled;   // kWh năng lượng đêm — ĐỀ BÀI
+
+  const pinByNightDemand = (nightLoadScaled > 0 && dod > 0 && rte > 0 && _kTempBess > 0)
+    ? nightLoadScaled / (dod * rte * _kTempBess)
+    : 0;
+  const pinByChargeMax = (sys.excessDay > 0 && dod > 0 && rte > 0)
+    ? (sys.excessDay * Math.sqrt(rte)) / dod
+    : 0;
+  const pinRecommendRef = (pinByNightDemand > 0 && pinByChargeMax > 0)
+    ? Math.min(pinByNightDemand, pinByChargeMax)
+    : 0;
+  // Đảm bảo sys.pinKwh phản ánh đúng giá trị user nhập (override mọi lệch nhỏ do làm tròn)
+  sys.pinKwh = userPinKwh;
+  sys.investPin = userPinKwh * dgPin;
+  sys.investCP = sys.investPV + sys.investPin;
+
+  // Panel info string
+  let panelInfo = '';
+  if (sys.actualPanels > 0 && sys.maxPanelsByRoof > 0) {
+    if (sys.panelsByDemand > 0 && sys.panelsByDemand <= sys.maxPanelsByRoof) {
+      panelInfo = `theo nhu cầu (${sys.panelsByDemand} tấm)`;
+    } else if (sys.panelsByDemand > sys.maxPanelsByRoof) {
+      panelInfo = `giới hạn bởi mái (tối đa ${sys.maxPanelsByRoof} tấm)`;
+    } else {
+      panelInfo = `tối đa theo mái (${sys.maxPanelsByRoof} tấm)`;
+    }
+  } else if (sys.actualPanels > 0) {
+    panelInfo = 'theo nhu cầu';
+  }
+
+  // ====== 3B. Render Pin slider + BESS info ======
+  // ★ REACTIVE: flash khi pin thay đổi (do user kéo slider Mục 5 → scaleFactor)
+  const pinSelEl = document.getElementById('out-pinSel');
+  if (pinSelEl) {
+    const newPinText = sys.pinKwh > 0 ? fmtNum(sys.pinKwh, 1) + ' kWh' : '0 kWh';
+    const prevPinText = pinSelEl.textContent;
+    pinSelEl.textContent = newPinText;
+    if (prevPinText !== newPinText && prevPinText !== '—' && prevPinText !== '0 kWh') {
+      _flashElement(pinSelEl);
+    }
+  }
+
+  // Thông tin nhu cầu điện chiều tối (từ Phần 3 - Thói quen SDĐ)
+  const nightLoadDay = nightKwhMonth / 30;  // kWh/ngày chiều tối (chưa scale)
+  safeSetText('bess-info-pct', kwhMonth > 0 ? fmtPercent(nightRatio, 0) : '—%');
+  // ★ FIX: hiển thị "0.0 kWh/ngày" thay vì "— kWh/ngày" khi nightLoad = 0 (clearer)
+  safeSetText('bess-info-kwh',
+    kwhMonth > 0
+      ? fmtNum(nightLoadDay, 1) + ' kWh/ngày'
+      : '— kWh/ngày');
+
+  // ============================================================
+  // ★ MỚI (FIX dayRatio extreme): Toggle banner alert + disable pin slider
+  // ============================================================
+  const alertNoPin    = document.getElementById('alert-no-pin-needed');
+  const alertAllNight = document.getElementById('alert-all-night');
+  const sectionPin    = document.getElementById('section-pin-1pha');
+  const costMergedNote = document.getElementById('cost-merged-note');
+  const costCpWrap    = document.getElementById('cost-cp-wrap');
+
+  // Điều kiện: kwhMonth > 0 mới đánh giá (tránh hiển thị banner khi user chưa nhập)
+  const isNoPinNeeded  = kwhMonth > 0 && dayRatio >= 1;          // 100% ban ngày
+  const isAllNight     = kwhMonth > 0 && dayRatio <= 0;          // 100% ban đêm
+
+  if (alertNoPin)    alertNoPin.classList.toggle('show',    isNoPinNeeded);
+  if (alertAllNight) alertAllNight.classList.toggle('show', isAllNight);
+  if (sectionPin)    sectionPin.classList.toggle('section-pin-disabled', isNoPinNeeded);
+
+  // Section 7: ẩn cột "CÓ PIN" khi không cần pin (UI gọn hơn)
+  if (costCpWrap)      costCpWrap.style.display = isNoPinNeeded ? 'none' : '';
+  if (costMergedNote)  costMergedNote.classList.toggle('show', isNoPinNeeded);
+
+  // ★ MỚI: Hiển thị Bậc 6 chiều tối (kWh đắt nhất cần pin xả)
+  const bessTier6Box   = document.getElementById('bess-info-tier6');
+  const bessTier6Kwh   = document.getElementById('bess-info-tier6-kwh');
+  const bessTier6Month = document.getElementById('bess-info-tier6-month');
+  if (bessTier6Box && bessTier6Kwh && bessTier6Month) {
+    if (tier6Split.tier6Night > 0) {
+      bessTier6Box.style.display = 'block';
+      bessTier6Kwh.textContent   = fmtNum(tier6Split.tier6Night/30, 1) + ' kWh/ngày';
+      bessTier6Month.textContent = fmtNum(tier6Split.tier6Night, 0) + ' kWh/tháng';
+    } else {
+      // Hộ không có Bậc 6 hoặc tỷ lệ tối = 0 → ẩn box
+      bessTier6Box.style.display = 'none';
+    }
+  }
+
+  // ============================================================
+  // ★ BESS-V2 (UI 2026): Status box update — 3 dòng info + status real-time
+  //   Đã thay thế pin-cov-kwh + bess-scale-warning + bess-overdesign-warning cũ
+  // ============================================================
+  updateBessStatusBox(pinDemandRef, pinRecommendRef, userPinKwh, pinByNightDemand, pinByChargeMax);
+
+  // ====== 4. Render kết quả hệ thống (với override manual input) ======
+  // Ưu tiên override: số tấm > DC > AC > pin
+  // Auto values từ sys:
+  const autoAC = sys.acInverter, autoDC = sys.actualDC, autoPanels = sys.actualPanels, autoPin = sys.pinKwh;
+  // ★ FIX 2026-05: Đọc ILR từ ô tech-ilr-manual (trước đây hardcoded 1.2)
+  const manIlr = num('tech-ilr-manual');
+  const ILR = (manIlr >= 1.0 && manIlr <= 1.6) ? manIlr : 1.2;
+
+  // Đọc input manual
+  const manAC = num('tech-ac-manual');
+  const manDC = num('tech-dc-manual');
+  const manPanels = num('tech-panels-manual');
+  const manPin = num('tech-pin-manual');
+
+  // Compute OVERRIDE values theo thứ tự ưu tiên
+  let finalPanels = autoPanels, finalDC = autoDC, finalAC = autoAC;
+
+  // ============================================================
+  // MODE NEWHOUSE: kWp + pin từ block nhà mới ghi đè auto
+  // (Chỉ áp dụng nếu user chưa override qua 7A)
+  // ★ AC = ceil(DC / ILR) — số nguyên dương, đủ tải biến tần
+  // ============================================================
+  if (billMode === 'newhouse' && newhouseKwp > 0 && manDC === 0 && manPanels === 0 && manAC === 0) {
+    finalDC = newhouseKwp;
+    finalPanels = wattPanel > 0 ? Math.ceil(finalDC * 1000 / wattPanel) : 0;
+    finalAC = finalDC > 0 ? Math.max(1, Math.ceil(finalDC / ILR)) : 0;
+  } else if (manPanels > 0) {
+    finalPanels = Math.round(manPanels);
+    finalDC = finalPanels * wattPanel / 1000;
+    finalAC = finalDC > 0 ? Math.max(1, Math.ceil(finalDC / ILR)) : 0;
+  } else if (manDC > 0) {
+    finalDC = manDC;
+    finalPanels = wattPanel > 0 ? Math.ceil(finalDC * 1000 / wattPanel) : 0;
+    finalAC = finalDC > 0 ? Math.max(1, Math.ceil(finalDC / ILR)) : 0;
+  } else if (manAC > 0) {
+    // User override AC trực tiếp — vẫn ép số nguyên
+    finalAC = Math.max(1, Math.round(manAC));
+    finalDC = finalAC * ILR;
+    finalPanels = wattPanel > 0 ? Math.ceil(finalDC * 1000 / wattPanel) : 0;
+  }
+  // ============================================================
+  // ★ FIX 2026-05: Logic finalPin đơn giản sau khi sync 2 chiều
+  // ============================================================
+  // Trước fix: pinKwhInput và tech-pin-manual có thể lệch nhau, dùng
+  // pinIsBlank để quyết định ô nào ưu tiên → phức tạp + dễ bug.
+  // Sau fix: 2 ô luôn đồng bộ qua setPinKwhEverywhere → userPinKwh là
+  // nguồn truth duy nhất.
+  //
+  // Newhouse mode: nếu user vừa switch sang newhouse và CHƯA chỉnh pin
+  // tay (cả pinKwhInput lẫn tech-pin-manual vẫn ở default = 5), nhưng
+  // có nhập nh-pinKwh → dùng newhousePin. Heuristic: tech-pin-manual
+  // blank (user chưa đụng vào Section 6A) + đang ở newhouse + có nh-pinKwh.
+  // ============================================================
+  const techPinEl_check = document.getElementById('tech-pin-manual');
+  const techPinBlank = !techPinEl_check || techPinEl_check.value === '' || techPinEl_check.value === null;
+  let finalPin;
+  if (billMode === 'newhouse' && techPinBlank && newhousePin > 0) {
+    // Newhouse + chưa đụng tay Section 6A → ưu tiên nh-pinKwh
+    finalPin = newhousePin;
+  } else {
+    // Mặc định: dùng userPinKwh (đã sync giữa Mục 5 ↔ Section 6A)
+    finalPin = userPinKwh;
+  }
+
+  // Override sys values để dùng cho slDay/slYear/invest/cashflow
+  sys.actualDC = finalDC;
+  sys.actualPanels = finalPanels;
+  sys.acInverter = finalAC;
+  sys.pinKwh = finalPin;
+  // ★ CÔNG THỨC RÚT GỌN: slDay = P_DC × PSH × PR (không còn L_clip)
+  sys.slDay = finalDC * sunHours * PR_VALUE;
+  sys.slYear = sys.slDay * 365;
+  sys.investPV = finalDC * dgPV;
+  sys.investPin = finalPin * dgPin;
+  sys.investKP = sys.investPV;
+  sys.investCP = sys.investPV + sys.investPin;
+
+  // ============================================================
+  // ★ FIX (2026-05): Tính lại excessDay + Pin khuyến nghị SAU override DC
+  // ============================================================
+  // Lý do: Khi user ghi đè DC ở Mục 7A (downsize/upsize), sản lượng ngày
+  // (sys.slDay) thay đổi → kéo theo điện dư (excessDay) thay đổi → Pin
+  // khuyến nghị PHẢI tính lại để phản ánh đúng năng lực sạc của hệ mới.
+  // Nếu không fix, status box ở Mục 5 (BESS) vẫn hiển thị Pin khuyến nghị
+  // theo DC AUTO ban đầu, không khớp với DC user vừa nhập tay.
+  // ============================================================
+  sys.excessDay = Math.max(sys.slDay - dayLoadScaled, 0);
+
+  // Tính lại pin_byChargeMax theo excessDay mới (pin_byNightDemand không đổi
+  // vì chỉ phụ thuộc nightLoadScaled, DoD, RTE, kTemp — không phụ thuộc DC).
+  const pinByChargeMax_final = (sys.excessDay > 0 && dod > 0 && rte > 0)
+    ? (sys.excessDay * Math.sqrt(rte)) / dod
+    : 0;
+  const pinRecommendRef_final = (pinByNightDemand > 0 && pinByChargeMax_final > 0)
+    ? Math.min(pinByNightDemand, pinByChargeMax_final)
+    : 0;
+
+  // Cập nhật lại box trạng thái BESS với giá trị đã sync với DC override
+  updateBessStatusBox(pinDemandRef, pinRecommendRef_final, userPinKwh,
+                      pinByNightDemand, pinByChargeMax_final);
+
+  // Update derived placeholder (hiển thị auto khi input trống)
+  const elAC = document.getElementById('tech-ac-manual');
+  const elDC = document.getElementById('tech-dc-manual');
+  const elPanels = document.getElementById('tech-panels-manual');
+  const elPin = document.getElementById('tech-pin-manual');
+  if (document.activeElement !== elAC && manAC === 0) elAC.placeholder = autoAC > 0 ? fmtNum(autoAC, 0) : 'Tự động';
+  if (document.activeElement !== elDC && manDC === 0) elDC.placeholder = autoDC > 0 ? fmtNum(autoDC, 2) : 'Tự động';
+  if (document.activeElement !== elPanels && manPanels === 0) elPanels.placeholder = autoPanels > 0 ? String(autoPanels) : 'Tự động';
+  if (document.activeElement !== elPin && manPin === 0) elPin.placeholder = autoPin > 0 ? fmtNum(autoPin, 1) : 'Tự động';
+
+  // Priority indicator: ghi rõ ô nào đang drive
+  const drivingField = manPanels > 0 ? 'panels' : (manDC > 0 ? 'dc' : (manAC > 0 ? 'ac' : 'auto'));
+  const drv = (field) => drivingField === field ? ' <span style="color:#059669;font-weight:bold;">✓ đang áp dụng</span>' : (drivingField !== 'auto' && drivingField !== field ? ' <span style="color:#9ca3af;">(tính ngược từ ' + drivingField.toUpperCase() + ')</span>' : '');
+
+  safeSetHTML('tech-ac-derived', finalAC > 0 ? 'Hiện tại: ' + fmtNum(finalAC, 0) + ' kW' + drv('ac') : 'Auto: —');
+  safeSetHTML('tech-dc-derived', finalDC > 0 ? 'Hiện tại: ' + fmtNum(finalDC, 2) + ' kWp' + drv('dc') : 'Auto: —');
+  safeSetHTML('tech-panels-derived', finalPanels > 0 ? 'Hiện tại: ' + finalPanels + ' tấm' + drv('panels') : 'Auto: —');
+  safeSetHTML('tech-pin-derived', finalPin > 0 ? 'Hiện tại: ' + fmtNum(finalPin, 1) + ' kWh' + (manPin > 0 ? ' <span style="color:#059669;font-weight:bold;">✓ ghi đè</span>' : '') : 'Auto: 0 kWh');
+
+  // Panel info bổ sung (giới hạn mái)
+  const pInfoEl = document.getElementById('tech-panels-info');
+  if (pInfoEl && panelInfo) pInfoEl.innerHTML = '💡 ' + panelInfo;
+
+  // Sản lượng/tháng (raw = tổng điện tạo ra, chưa tính hao hụt/lãng phí)
+  const slMonth = sys.slDay * 30;
+  safeSetText('out-slMonth', slMonth > 0 ? fmtNum(slMonth, 0) + ' kWh' : '—');
+  safeSetText('out-slDay', sys.slDay > 0 ? fmtNum(sys.slDay, 1) + ' kWh' : '—');
+  safeSetText('out-slYear', sys.slYear > 0 ? fmtNum(sys.slYear, 0) + ' kWh' : '—');
+
+  // ============================================================
+  // CÔNG THỨC TIẾT KIỆM THỰC TẾ (REALISTIC SAVINGS)
+  // ============================================================
+  // Công thức cũ: saveMonth = slMonth × giá biên (phóng đại vì giả định
+  // TOÀN BỘ điện solar được tiêu thụ ở giá bậc cao nhất).
+  //
+  // Thực tế: VN sau QĐ 1279 không còn net-metering → phần điện solar dư
+  // (không dùng hết) sẽ bị lãng phí, KHÔNG thành tiền. Pin cũng có hao hụt
+  // round-trip ~5% (RTE 95%).
+  //
+  // Công thức SÁT THỰC TẾ:
+  //   Điện solar thực dùng/ngày = (1) dùng trực tiếp ban ngày
+  //                              + (2) pin xả về đêm (đã trừ RTE)
+  //   Trong đó:
+  //     (1) = min(slDay, dayLoad)
+  //     (2) = min(excessSolar × RTE, pinCapacity × DoD, nightLoad)
+  //   Sau đó: saveMonth = savingsFromSolarKwh(effectiveUse × 30, ...) theo
+  //           biểu giá 6 bậc (cắt từ bậc đắt nhất xuống).
+  // ============================================================
+  const RTE_PIN = rte;  // ★ Lấy từ input RTE (Section 5) thay vì hard-code 0.95
+
+  // (1) Ban ngày: solar dùng trực tiếp
+  const daySolarDirect = Math.min(sys.slDay, dayLoadScaled);
+
+  // (2) Ban ngày: solar dư (phần có thể nạp vào pin)
+  const excessDaySolar = Math.max(0, sys.slDay - dayLoadScaled);
+
+  // (3) Pin xả về đêm = min của 3 giới hạn:
+  //    - Solar dư × RTE (kWh thực tế xả được ra từ pin)
+  //    - Dung lượng pin xả tối đa (pinKwh × DoD)
+  //    - Nhu cầu tải ban đêm thực tế
+  const pinUsableKwh = sys.pinKwh * dod;  // kWh pin xả ra được (đã tính DoD)
+  const batteryOutDay = Math.min(
+    excessDaySolar * RTE_PIN,  // kWh từ pin (sau hao sạc-xả)
+    pinUsableKwh,              // giới hạn dung lượng pin
+    nightLoadScaled            // giới hạn nhu cầu ban đêm
+  );
+
+  // ★ BESS-V2: Logic overdesign warning đã được tích hợp vào updateBessStatusBox() ở trên
+  // — không còn cần block riêng. Status box hiển thị real-time đạt/không đạt/nhỏ.
+
+  // (4) Tổng kWh solar được TIÊU THỤ THỰC TẾ (không tính phần dư lãng phí)
+  const effectiveSolarDay = daySolarDirect + batteryOutDay;
+  const effectiveSolarMonth = effectiveSolarDay * 30;
+
+  // Phần "out-effUsage" đã bị xoá khỏi UI — vẫn giữ logic tính toán cho calculate flow
+  const wastedDay = Math.max(0, sys.slDay - effectiveSolarDay);
+  const _effUsageEl = document.getElementById('out-effUsage');
+  if (_effUsageEl) {
+    if (sys.slDay > 0) {
+      const effPct = Math.round((effectiveSolarDay / sys.slDay) * 100);
+      _effUsageEl.innerHTML =
+        '<strong>' + fmtNum(effectiveSolarDay, 1) + ' kWh/ngày</strong> '
+        + '(~' + effPct + '% của sản lượng) &nbsp;|&nbsp; '
+        + 'Dùng trực tiếp ban ngày: <strong>' + fmtNum(daySolarDirect, 1) + ' kWh</strong> + '
+        + 'Pin xả đêm: <strong>' + fmtNum(batteryOutDay, 1) + ' kWh</strong>'
+        + (wastedDay > 0.1 ? ' &nbsp;|&nbsp; <span style="color:#991b1b;">Lãng phí: ' + fmtNum(wastedDay, 1) + ' kWh/ngày</span>' : '');
+    } else {
+      _effUsageEl.textContent = '—';
+    }
+  }
+
+  // ============================================================
+  // CURTAILMENT BOX: hiển thị dòng năng lượng realtime + gợi ý slider
+  // ============================================================
+  const slYearRaw = sys.slYear;
+  const effYear = effectiveSolarDay * 365;
+  const lostYear = Math.max(0, slYearRaw - effYear);
+  const utilPct = slYearRaw > 0 ? (effYear / slYearRaw) * 100 : 0;
+
+  // Phần "Dòng năng lượng hệ thống" đã bị xoá khỏi UI — giữ logic tính nhưng không update DOM
+  const _curtSlYearEl  = document.getElementById('curt-slYear');
+  const _curtEffYearEl = document.getElementById('curt-effYear');
+  const _curtLostEl    = document.getElementById('curt-lost');
+  const _curtUtilEl    = document.getElementById('curt-util');
+  if (_curtSlYearEl)  _curtSlYearEl.textContent  = slYearRaw > 0 ? fmtNum(slYearRaw, 0) + ' kWh' : '—';
+  if (_curtEffYearEl) _curtEffYearEl.textContent = effYear   > 0 ? fmtNum(effYear,   0) + ' kWh' : '—';
+  if (_curtLostEl)    _curtLostEl.textContent    = lostYear > 0 ? fmtNum(lostYear,  0) + ' kWh (~' + Math.round((lostYear/slYearRaw)*100) + '%)' : '0 kWh';
+  if (_curtUtilEl)    _curtUtilEl.textContent    = slYearRaw > 0 ? utilPct.toFixed(0) + '%' : '—';
+
+  // Tip element cũng đã bị xoá — bỏ qua nếu không tồn tại
+  const tipEl = document.getElementById('curtailment-tip');
+  if (tipEl) {
+    if (slYearRaw <= 0) {
+      tipEl.textContent = 'Vui lòng nhập đủ thông tin để xem curtailment.';
+      tipEl.className = 'curtailment-tip';
+    } else if (utilPct >= 95) {
+      tipEl.innerHTML =
+        '✅ <strong>Hệ được tối ưu — Tỷ lệ tận dụng ≥ 95% (sweet spot):</strong> ' +
+        'gần như toàn bộ điện solar tạo ra đều được dùng (tải trực tiếp ban ngày + nạp pin xả đêm). ' +
+        '<strong>Nguyên lý:</strong> DC vừa đủ phủ tải ngày + dung lượng đêm, không bị "ép tràn" → biến tần không phải clipping, pin không sạc đầy sớm. Giữ nguyên cấu hình này.';
+      tipEl.className = 'curtailment-tip curt-tip-good';
+    } else if (utilPct >= 80) {
+      tipEl.innerHTML =
+        '🟡 <strong>Curtailment trung bình (5–20%) — Tỷ lệ tận dụng ' + utilPct.toFixed(0) + '%:</strong> ' +
+        'có thể kéo thanh <strong>% phủ hoá đơn</strong> ở Mục 6 xuống chút để giảm DC, giảm phần solar dư bị bỏ đi.<br>' +
+        '💡 <strong>Nguyên lý hoạt động:</strong> ban ngày solar vừa cấp tải vừa nạp pin; khi <strong>tải đã đủ + pin đã đầy</strong> mà mặt trời vẫn rực rỡ → phần điện dư <strong>không có chỗ chứa</strong> nên biến tần phải <em>"cắt đỉnh" (clipping)</em>. Giảm DC ~10–15% thường <strong>không làm giảm tiết kiệm tương ứng</strong> (vì solar luôn cắt từ Bậc 6 đắt nhất trước) — bù lại giảm vốn đầu tư đáng kể.';
+      tipEl.className = 'curtailment-tip curt-tip-mid';
+    } else {
+      tipEl.innerHTML =
+        '🔴 <strong>Hệ bị overdesign — Tỷ lệ tận dụng chỉ ' + utilPct.toFixed(0) + '%:</strong> ' +
+        'hơn 20% sản lượng solar bị lãng phí (clipping). Kéo thanh <strong>% phủ hoá đơn</strong> xuống mạnh để cắt DC.<br>' +
+        '💡 <strong>Nguyên lý:</strong> DC quá lớn so với tải + pin → vào trưa nắng gắt, sản lượng vượt xa khả năng tiêu thụ + lưu trữ, biến tần buộc phải <em>cắt đỉnh nhiều giờ liên tục</em> (clipping nặng). ' +
+        'Đây là "tiền chết" — vốn đầu tư vào tấm pin không sinh ra điện hữu ích. Giảm DC để đưa Tỷ lệ tận dụng về ≥ 90%.';
+      tipEl.className = 'curtailment-tip curt-tip-bad';
+    }
+  }
+
+  // Tiết kiệm theo biểu giá 6 bậc: áp dụng tier-aware trên điện THỰC DÙNG
+  const saveMonth = kwhMonth > 0
+    ? savingsFromSolarKwh(effectiveSolarMonth, kwhMonth, TIERS_SINHHOAT, VAT_SINHHOAT)
+    : 0;
+  const saveDay   = saveMonth / 30;
+  const saveYear  = saveMonth * 12;
+
+  safeSetText('out-saveDay', saveDay   > 0 ? fmtVND(saveDay)   : '—');
+  safeSetText('out-saveMonth', saveMonth > 0 ? fmtVND(saveMonth) : '—');
+  safeSetText('out-saveYear', saveYear  > 0 ? fmtVND(saveYear)  : '—');
+
+  // Phần sub cho tiết kiệm/tháng: % phủ hoá đơn THỰC TẾ
+  if (avgBill > 0 && saveMonth > 0) {
+    const actualRatio = saveMonth / avgBill;
+    const actualPct = Math.round(actualRatio * 100);
+    const targetPct = Math.round(billCoverage * 100);
+    const diffNote = (Math.abs(actualPct - targetPct) <= 3)
+      ? '✓ sát mục tiêu ' + targetPct + '%'
+      : (actualPct < targetPct ? '(thấp hơn mục tiêu ' + targetPct + '% do giới hạn mái/pin/hao hụt)'
+                               : '(cao hơn mục tiêu ' + targetPct + '%)');
+    safeSetText('out-saveMonthSub', 'Phủ thực tế ~' + actualPct + '% hoá đơn ' + diffNote);
+  } else {
+    safeSetText('out-saveMonthSub', 'Tiết kiệm/tháng tương ứng');
+  }
+
+  // ====== 4B. Section 7: CHI PHÍ ĐẦU TƯ — CỐ ĐỊNH (auto từ DC × dgPV + Pin × dgPin) ======
+  // ★ Logic mới: KHÔNG còn manual override. Chi phí luôn = DC × dgPV (KP) và + Pin × dgPin (CP).
+  const finalInvestKP = sys.investKP;
+  const finalInvestCP = sys.investCP;
+
+  // Đơn giá hiển thị (ngược lại từ Total/DC để xác nhận)
+  const derivedDgPV = sys.actualDC > 0 ? finalInvestKP / sys.actualDC : dgPV;
+  const derivedDgPin = (sys.pinKwh > 0 && finalInvestCP > finalInvestKP)
+    ? (finalInvestCP - finalInvestKP) / sys.pinKwh
+    : dgPin;
+
+  // ★ Fill các ô read-only display
+  const costKpDisplay = document.getElementById('cost-kp-display');
+  const costCpDisplay = document.getElementById('cost-cp-display');
+  if (costKpDisplay) costKpDisplay.textContent = finalInvestKP > 0 ? fmtVND(finalInvestKP) : '—';
+  if (costCpDisplay) costCpDisplay.textContent = finalInvestCP > 0 ? fmtVND(finalInvestCP) : '—';
+
+  // Hidden input giữ giá trị numeric cho các sub-system (cashflow/KPI) đọc
+  const inpKP = document.getElementById('inv-kp-manual');
+  const inpCP = document.getElementById('inv-cp-manual');
+  if (inpKP) inpKP.value = String(finalInvestKP || '');
+  if (inpCP) inpCP.value = String(finalInvestCP || '');
+
+  safeSetText('derived-dgPV', derivedDgPV > 0
+    ? 'Đơn giá PV: ' + fmtVND(derivedDgPV) + ' / kWp'
+    : 'Đơn giá PV: —');
+  safeSetText('derived-dgPin', derivedDgPin > 0
+    ? 'Đơn giá pin: ' + fmtVND(derivedDgPin) + ' / kWh'
+    : 'Đơn giá pin: —');
+
+  // ====== 5. Cashflow + 13 KPI (dùng finalInvest từ section 8) ======
+  // Dùng sản lượng THỰC TẾ được tiêu thụ (effective) thay vì raw slYear.
+  // → cashflow và KPI sẽ phản ánh tiết kiệm sát thực tế hơn.
+  const life = Math.round(num('life')) || 30;
+  const degrad = 0;  // ĐÃ NẰM TRONG EFF - tránh double counting
+  // ★ FIX: dùng isFinite thay vì || để tôn trọng các giá trị 0 hợp lệ
+  const escalRaw = num('escal');
+  const escal = isFinite(escalRaw) && escalRaw >= 0 ? escalRaw : 0.07;
+  const omRaw = num('om');
+  const omPct = isFinite(omRaw) && omRaw >= 0 ? omRaw : 0.005;
+  const discountRaw = num('discount');
+  const discount = isFinite(discountRaw) && discountRaw > 0 ? discountRaw : 0.055;
+
+  // ============================================================
+  // ★ PRICE BASE — TIER-AWARE NĂM 1 (CHÍNH XÁC THỰC TẾ)
+  // ============================================================
+  // Logic mới (sửa lỗi tính sai):
+  //   priceBaseKP = saveYear_KP / effectiveSlYearKP  (giá TB thực 1 kWh solar thay được)
+  //   priceBaseCP = saveYear_CP / effectiveSlYearCP  (cao hơn vì có pin cover Bậc 6 đêm)
+  //
+  // Ưu điểm:
+  //   - Phản ánh ĐÚNG cấu trúc bậc thang. Hộ Bậc 6 → priceBase ~ 3,500đ (giữa Bậc 5,6).
+  //   - Hộ chỉ Bậc 1-3 → priceBase ~ 2,000đ (thấp hơn).
+  //   - Cashflow & KPI khớp với tiền tiết kiệm năm 1 hiển thị ở mục 6B.
+  //
+  // Cố định giá này 30 năm + tăng theo escal hàng năm.
+  // ============================================================
+  const customerAnnualKwh = kwhMonth * 12;
+  const customerAvgPrice = avgBill > 0 && kwhMonth > 0 ? avgBill / kwhMonth : marginalPriceVat;
+
+  // Sản lượng thực dùng cho 2 kịch bản:
+  // ★ FALLBACK: nếu chưa có data tải ngày/đêm (daySolarDirect = 0 nhưng có DC),
+  // dùng slYear làm best estimate để KPI vẫn render được số ước lượng.
+  let effectiveSlYearKP = daySolarDirect * 365;
+  let effectiveSlYearCP = (daySolarDirect + batteryOutDay) * 365;
+  if (effectiveSlYearKP <= 0 && sys.slYear > 0) {
+    // Giả định: solar dùng được 80% sản lượng (chuẩn ngành cho hộ không pin)
+    effectiveSlYearKP = sys.slYear * 0.80;
+    effectiveSlYearCP = sys.pinKwh > 0 ? sys.slYear * 0.95 : effectiveSlYearKP;
+  }
+
+  // ★ priceBase = giá TB THỰC TẾ kWh solar (có VAT, đã tier-aware)
+  //   Cố định 30 năm, tăng theo escal — đảm bảo cashflow khớp với saveYear ở mục 6B.
+  //   Fallback: nếu không tính được, dùng marginalPriceVat (giá Bậc 6 — bậc đắt nhất).
+  const saveMonthKP = savingsFromSolarKwh(daySolarDirect * 30, kwhMonth, TIERS_SINHHOAT, VAT_SINHHOAT);
+  const saveMonthCP = saveMonth;  // đã tính ở mục 6B (effectiveSolarMonth)
+  let priceBaseKP = (effectiveSlYearKP > 0 && saveMonthKP > 0)
+    ? (saveMonthKP * 12) / effectiveSlYearKP
+    : marginalPriceVat;
+  let priceBaseCP = (effectiveSlYearCP > 0 && saveMonthCP > 0)
+    ? (saveMonthCP * 12) / effectiveSlYearCP
+    : marginalPriceVat;
+  // Đảm bảo priceBase không nhỏ hơn priceFlat trung bình (tránh tính sai khi data thiếu)
+  if (priceBaseKP < marginalPriceVat * 0.5) priceBaseKP = marginalPriceVat;
+  if (priceBaseCP < marginalPriceVat * 0.5) priceBaseCP = marginalPriceVat;
+
+  // ============================================================
+  // PIN REPLACEMENT: năm thay pin + chi phí đã giảm lạm phát
+  // Mặc định LFP ~15 năm. Giá pin giảm 3%/năm (bù trừ lạm phát).
+  // Chi phí thay = đơn giá pin hiện tại × dung lượng × (1 - drop)^năm
+  // ============================================================
+  const pinReplaceYear = Math.round(num('pinReplaceYear')) || 15;
+  const ppdRaw = num('pinPriceDrop');
+  const pinPriceDrop = isFinite(ppdRaw) && ppdRaw >= 0 ? ppdRaw : 0.03;
+  const pinReplaceCost = sys.pinKwh > 0 && pinReplaceYear > 0 && pinReplaceYear <= life
+    ? sys.pinKwh * derivedDgPin * Math.pow(1 - pinPriceDrop, pinReplaceYear)
+    : 0;
+  const pinReplKP = null; // Không pin → không thay
+  const pinReplCP = sys.pinKwh > 0 ? { year: pinReplaceYear, cost: pinReplaceCost } : null;
+
+  // ★ Guard: chỉ cần có sản lượng năm (DC > 0) và vốn KP > 0 → tính KPI với data sẵn có
+  if (sys.slYear > 0 && finalInvestKP > 0 && priceBaseKP > 0) {
+    const firstYearRevKP = effectiveSlYearKP * EFF[0] * priceBaseKP;
+    const firstYearRevCP = effectiveSlYearCP * EFF[0] * priceBaseCP;
+
+    const kpiKP = calc13Indicators(effectiveSlYearKP, priceBaseKP, finalInvestKP, omPct, degrad, escal, life, discount, firstYearRevKP, customerAnnualKwh, customerAvgPrice, pinReplKP);
+    const kpiCP = finalInvestCP > finalInvestKP
+      ? calc13Indicators(effectiveSlYearCP, priceBaseCP, finalInvestCP, omPct, degrad, escal, life, discount, firstYearRevCP, customerAnnualKwh, customerAvgPrice, pinReplCP)
+      : kpiKP;
+
+    renderKPI(document.getElementById('kpi-container'), kpiKP, kpiCP);
+    renderCashflowTable(document.getElementById('cashflow-kp'), kpiKP.cashflow, life);
+    renderCashflowTable(document.getElementById('cashflow-cp'), kpiCP.cashflow, life);
+
+    // Lưu data cho nút "Xuất PDF"
+    let breakevenYear = -1;
+    for (let i = 1; i < kpiCP.cashflow.cumulative.length; i++) {
+      if (kpiCP.cashflow.cumulative[i] >= 0) { breakevenYear = i; break; }
+    }
+    // ★ Tính breakeven cho phương án KHÔNG PIN (KP)
+    let breakevenYearKP = -1;
+    if (kpiKP && kpiKP.cashflow && kpiKP.cashflow.cumulative) {
+      for (let i = 1; i < kpiKP.cashflow.cumulative.length; i++) {
+        if (kpiKP.cashflow.cumulative[i] >= 0) { breakevenYearKP = i; break; }
+      }
+    }
+    const regionSelEl  = document.getElementById('region');
+    const regionLbl = regionSelEl && regionSelEl.selectedOptions[0] ? regionSelEl.selectedOptions[0].textContent : '—';
+    const qualityLbl = 'PR ' + PR_VALUE.toFixed(2) + ' · ILR ' + ilr.toFixed(2) + ' · DoD ' + (dod * 100).toFixed(0) + '%';
+    const utilPct = sys.slYear > 0 ? ((effectiveSlYearCP / sys.slYear) * 100).toFixed(0) + '%' : '—';
+
+    window._lastReportData = {
+      title: 'Hộ gia đình – Điện 1 pha sinh hoạt',
+      customerInfo: {
+        type: 'Điện 1 pha sinh hoạt (6 bậc, VAT 8%)',
+        bill: avgBill > 0 ? fmtVND(avgBill) + '/tháng' : '—',
+        kwhMonth: kwhMonth > 0 ? fmtNum(kwhMonth, 0) + ' kWh/tháng (~' + fmtNum(kwhMonth*12, 0) + ' kWh/năm)' : '—',
+        region: regionLbl,
+        quality: qualityLbl
+      },
+      sys: {
+        ac: finalAC > 0 ? fmtNum(finalAC, 0) + ' kW' : '—',
+        dc: finalDC > 0 ? fmtNum(finalDC, 2) + ' kWp' : '—',
+        panels: finalPanels > 0 ? finalPanels + ' tấm' : '—',
+        pin: finalPin > 0 ? fmtNum(finalPin, 1) + ' kWh' : '0 kWh',
+        slYear: sys.slYear > 0 ? fmtNum(sys.slYear, 0) + ' kWh' : '—',
+        investKP: finalInvestKP > 0 ? fmtVND(finalInvestKP) : '—',
+        investCP: finalInvestCP > 0 ? fmtVND(finalInvestCP) : '—',
+        utilization: utilPct
+      },
+      savings: {
+        day:   saveDay > 0   ? fmtVND(saveDay)   : '—',
+        month: saveMonth > 0 ? fmtVND(saveMonth) : '—',
+        year:  saveYear > 0  ? fmtVND(saveYear)  : '—'
+      },
+      kpiCP: {
+        payback: fmtPayback(kpiCP.payback),
+        roi: kpiCP.roi ? (kpiCP.roi*100).toFixed(1) + '%' : '—',
+        lcoe: kpiCP.lcoe ? fmtNum(kpiCP.lcoe, 0) + ' đ/kWh' : '—',
+        bcr: kpiCP.bcr ? kpiCP.bcr.toFixed(2) + '×' : '—',
+        profit: kpiCP.profit25 ? fmtVND(kpiCP.profit25) : '—',
+        npv: kpiCP.npv ? fmtVND(kpiCP.npv) : '—',
+        irr: kpiCP.irr ? (kpiCP.irr*100).toFixed(1) + '%' : '—',
+        multiplier: kpiCP.multiplier ? kpiCP.multiplier.toFixed(2) + '×' : '—',
+        bankInterest: kpiCP.bankInterest ? fmtVND(kpiCP.bankInterest) : '—',
+        totalRev: kpiCP.profit25 ? fmtVND(kpiCP.profit25 + finalInvestCP) : '—'
+      },
+      kpiKP: {
+        payback: fmtPayback(kpiKP.payback),
+        roi: kpiKP.roi ? (kpiKP.roi*100).toFixed(1) + '%' : '—',
+        lcoe: kpiKP.lcoe ? fmtNum(kpiKP.lcoe, 0) + ' đ/kWh' : '—',
+        bcr: kpiKP.bcr ? kpiKP.bcr.toFixed(2) + '×' : '—',
+        profit: kpiKP.profit25 ? fmtVND(kpiKP.profit25) : '—',
+        npv: kpiKP.npv ? fmtVND(kpiKP.npv) : '—',
+        irr: kpiKP.irr ? (kpiKP.irr*100).toFixed(1) + '%' : '—',
+        multiplier: kpiKP.multiplier ? kpiKP.multiplier.toFixed(2) + '×' : '—',
+        bankInterest: kpiKP.bankInterest ? fmtVND(kpiKP.bankInterest) : '—',
+        totalRev: kpiKP.profit25 ? fmtVND(kpiKP.profit25 + finalInvestKP) : '—'
+      },
+      // ★ Raw KPI cho logic so sánh (numeric) — KHÔNG phải string
+      kpiCP_raw: {
+        payback: kpiCP.payback, roi: kpiCP.roi, lcoe: kpiCP.lcoe, bcr: kpiCP.bcr,
+        profit25: kpiCP.profit25, npv: kpiCP.npv, irr: kpiCP.irr,
+        multiplier: kpiCP.multiplier, invest: finalInvestCP
+      },
+      kpiKP_raw: {
+        payback: kpiKP.payback, roi: kpiKP.roi, lcoe: kpiKP.lcoe, bcr: kpiKP.bcr,
+        profit25: kpiKP.profit25, npv: kpiKP.npv, irr: kpiKP.irr,
+        multiplier: kpiKP.multiplier, invest: finalInvestKP
+      },
+      // ★ Raw cashflow data CÓ PIN (CP) — để vẽ chart
+      cashflowRaw: {
+        cumulative: kpiCP.cashflow.cumulative,    // mảng cộng dồn theo năm
+        revenues: kpiCP.cashflow.revenues,        // doanh thu/năm
+        cashflows: kpiCP.cashflow.cashflows,      // dòng tiền ròng/năm
+        invest: finalInvestCP,
+        breakevenYear: breakevenYear,
+        life: life,
+        scenario: 'cp'   // ★ marker phương án
+      },
+      // ★ Raw cashflow data KHÔNG PIN (KP) — để vẽ chart so sánh
+      cashflowRawKP: kpiKP && kpiKP.cashflow ? {
+        cumulative: kpiKP.cashflow.cumulative,
+        revenues: kpiKP.cashflow.revenues,
+        cashflows: kpiKP.cashflow.cashflows,
+        invest: finalInvestKP,
+        breakevenYear: breakevenYearKP,
+        life: life,
+        scenario: 'kp'
+      } : null,
+      life: life,
+      breakevenYear: breakevenYear,
+      breakevenYearKP: breakevenYearKP,
+      coverageSliderPct: Math.round(billCoverage * 100)
+    };
+
+    // ★ Render editable report vào Section 11 (chỉ render khi đã unlock)
+    const rptContainer = document.getElementById('rpt-editable-container');
+    const rptSection   = document.getElementById('locked-rpt-editable');
+    // Chỉ render nếu user đã unlock (kiểm tra qua class section-locked có còn không)
+    if (rptContainer && rptSection && !rptSection.classList.contains('section-locked')) {
+      renderEditableReport(rptContainer, window._lastReportData);
+    } else if (rptContainer) {
+      // Vẫn render nhưng nội dung bị overlay che — sẵn sàng khi user mở khoá
+      renderEditableReport(rptContainer, window._lastReportData);
+    }
+
+    // ★ LƯU GÓI FINAL + CONTEXT cho Section 6C (downsizing analysis)
+    window._lastFinalPkg = {
+      ac: finalAC,
+      dc: finalDC,
+      pin: finalPin,
+      panels: finalPanels,
+      slYear: sys.slYear,
+      slDay: sys.slDay,
+      // Lấy savings DC scenario (có pin) — phù hợp khi so sánh downsizing
+      savingsYear: saveYear,
+      savingsMonth: saveMonth,
+      invest: finalInvestCP
+    };
+    window._lastDsCtx = {
+      kwhMonth, dayRatio, sunHours,
+      PR: PR_VALUE,
+      dgPV, dgPin, dod,
+      RTE: rte,    // ★ Lấy từ input RTE (Section 5)
+      ilr,
+      tiers: TIERS_SINHHOAT,
+      vat: VAT_SINHHOAT,
+      priceFlat: 0  // 1pha dùng tier
+    };
+
+    // Cập nhật text "Gói Final đang xét"
+    const dsFinalText = document.getElementById('ds-final-text');
+    if (dsFinalText && finalAC > 0) {
+      dsFinalText.innerHTML =
+        `<strong>AC ${fmtNum(finalAC, 0)} kW</strong> · ` +
+        `<strong>DC ${fmtNum(finalDC, 2)} kWp</strong> · ` +
+        `Pin <strong>${fmtNum(finalPin, 1)} kWh</strong> · ` +
+        `Vốn <strong>${fmtVND(finalInvestCP)}</strong> · ` +
+        `Tiết kiệm <strong>${fmtVND(saveYear)}/năm</strong> ` +
+        `(${kwhMonth > 0 && avgBill > 0 ? ((saveMonth/avgBill)*100).toFixed(0)+'%' : '—'} hoá đơn)`;
+    }
+  } else {
+    renderKPI(document.getElementById('kpi-container'), null, null);
+    safeSetHTML('cashflow-kp', '<div style="padding: 40px; text-align: center; color: #9ca3af;">⚠️ Vui lòng nhập công suất tấm pin và các thông số cần thiết để xem bảng dòng tiền.</div>');
+    safeSetHTML('cashflow-cp', '<div style="padding: 40px; text-align: center; color: #9ca3af;">⚠️ Vui lòng nhập các thông số cần thiết để xem bảng dòng tiền.</div>');
+  }
+}
+
+// ============================================================
+// ★ SECTION 6C — DOWNSIZING ANALYSIS HANDLERS
+// ============================================================
+// State: cấu hình "New" cuối cùng đã phân tích, dùng để Apply
+window._dsLastNewCfg = null;
+// State: backup gói Final ban đầu (để Revert)
+window._dsBackupFinalPkg = null;
+// Đánh dấu đã áp dụng downsizing
+window._dsApplied = false;
+
+function _ds_runAnalysisWithMode(mode) {
+  // mode: 'manual' = đọc từ ô input | 'sweetspot' = tự fill DC sweet spot rồi phân tích
+  const finalPkg = window._lastFinalPkg;
+  const ctx = window._lastDsCtx;
+  const container = document.getElementById('ds-analysis-container');
+  const applyZone = document.getElementById('ds-apply-zone');
+  if (!finalPkg || !ctx || !(finalPkg.dc > 0)) {
+    if (container) container.innerHTML = '<div class="ds-empty">⚠️ Chưa có gói Final. Vui lòng hoàn tất các bước 1–5 trước.</div>';
+    if (applyZone) applyZone.style.display = 'none';
+    return;
+  }
+
+  const dsAcEl = document.getElementById('ds-ac');
+  const dsDcEl = document.getElementById('ds-dc');
+  const dsPinEl = document.getElementById('ds-pin');
+
+  // ===== MODE = SWEETSPOT: tự tính DC tối ưu rồi fill ngược vào input =====
+  if (mode === 'sweetspot') {
+    let dcSweet = 0;
+    if (ctx.tiers && ctx.kwhMonth > 0 && ctx.dayRatio > 0) {
+      const tier6Kwh = Math.max(0, ctx.kwhMonth - 400);
+      if (tier6Kwh > 0) {
+        const tier6DayKwh = tier6Kwh * ctx.dayRatio;
+        dcSweet = tier6DayKwh / (ctx.sunHours * ctx.PR * 30);
+      }
+    } else if (ctx.kwhMonth > 0 && ctx.dayRatio > 0) {
+      const dayKwh = ctx.kwhMonth * ctx.dayRatio;
+      dcSweet = dayKwh / (ctx.sunHours * ctx.PR * 30);
+    }
+    if (dcSweet <= 0) {
+      if (container) container.innerHTML = '<div class="ds-empty" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">⚠️ <strong>Không tính được Sweet Spot</strong> — hộ không có Bậc 6 hoặc tỷ lệ ngày = 0.</div>';
+      if (applyZone) applyZone.style.display = 'none';
+      return;
+    }
+    if (dcSweet >= finalPkg.dc) {
+      if (container) container.innerHTML = '<div class="ds-empty" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46;">💡 <strong>Sweet Spot ≥ gói Final</strong> (' + dcSweet.toFixed(2) + ' ≥ ' + finalPkg.dc.toFixed(2) + ' kWp). Gói Final đã ở mức tối ưu, không cần downsizing thêm.</div>';
+      if (applyZone) applyZone.style.display = 'none';
+      return;
+    }
+    // Fill ngược vào input
+    if (dsDcEl) dsDcEl.value = dcSweet.toFixed(2);
+    if (dsAcEl) dsAcEl.value = (dcSweet / ctx.ilr).toFixed(2);
+    if (dsPinEl) dsPinEl.value = '';   // giữ pin Final
+  }
+
+  // ===== Đọc cấu hình từ input (chung cho cả 2 mode) =====
+  let acVal = parseFloat(dsAcEl.value) || 0;
+  let dcVal = parseFloat(dsDcEl.value) || 0;
+  let pinVal = (dsPinEl.value !== '' && !isNaN(parseFloat(dsPinEl.value))) ? parseFloat(dsPinEl.value) : finalPkg.pin;
+
+  // Logic auto-derive AC ↔ DC theo ILR
+  if (dcVal > 0) {
+    acVal = dcVal / ctx.ilr;
+    if (dsAcEl) dsAcEl.value = acVal.toFixed(2);
+  } else if (acVal > 0) {
+    dcVal = acVal * ctx.ilr;
+    if (dsDcEl) dsDcEl.value = dcVal.toFixed(2);
+  } else {
+    if (container) container.innerHTML = '<div class="ds-empty">⚠️ Vui lòng nhập <strong>AC mới</strong> hoặc <strong>DC mới</strong>.</div>';
+    if (applyZone) applyZone.style.display = 'none';
+    return;
+  }
+
+  if (dcVal >= finalPkg.dc * 1.001) {
+    if (container) container.innerHTML = '<div class="ds-empty" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;">⚠️ <strong>Cấu hình mới phải NHỎ HƠN gói Final</strong> (DC mới = ' + dcVal.toFixed(2) + ' kWp ≥ Final = ' + finalPkg.dc.toFixed(2) + ' kWp). Đây là chức năng giảm công suất, không phải mở rộng.</div>';
+    if (applyZone) applyZone.style.display = 'none';
+    return;
+  }
+
+  const newCfg = { ac: acVal, dc: dcVal, pin: pinVal };
+  const analysis = analyzeDownsizing(finalPkg, newCfg, ctx);
+
+  // Tính tier impact (1pha)
+  let tierImpact = null;
+  if (ctx.tiers) {
+    const newSlDay = newCfg.dc * ctx.sunHours * ctx.PR;
+    const dayLoadDay = (ctx.kwhMonth || 0) * (ctx.dayRatio || 0.5) / 30;
+    const nightLoadDay = (ctx.kwhMonth || 0) * (1 - (ctx.dayRatio || 0.5)) / 30;
+    const newDirect = Math.min(newSlDay, dayLoadDay);
+    const newExcess = Math.max(0, newSlDay - dayLoadDay);
+    const newPinUsable = (newCfg.pin || 0) * ctx.dod;
+    const newBattery = Math.min(newExcess * ctx.RTE, newPinUsable, nightLoadDay);
+    const newEffMonth = (newDirect + newBattery) * 30;
+
+    const finalSlDay = finalPkg.dc * ctx.sunHours * ctx.PR;
+    const finalDirect = Math.min(finalSlDay, dayLoadDay);
+    const finalExcess = Math.max(0, finalSlDay - dayLoadDay);
+    const finalPinUsable = (finalPkg.pin || 0) * ctx.dod;
+    const finalBattery = Math.min(finalExcess * ctx.RTE, finalPinUsable, nightLoadDay);
+    const finalEffMonth = (finalDirect + finalBattery) * 30;
+
+    tierImpact = analyzeTierImpact(finalEffMonth, newEffMonth, ctx.kwhMonth, ctx.tiers);
+  }
+
+  renderDownsizingAnalysis(container, analysis, finalPkg, tierImpact);
+
+  // ===== HIỆN ZONE APPLY VỚI TÓM TẮT =====
+  window._dsLastNewCfg = newCfg;
+  if (applyZone) {
+    applyZone.style.display = 'block';
+    const summary = document.getElementById('ds-apply-summary');
+    if (summary) {
+      const dropPctDc = ((finalPkg.dc - dcVal) / finalPkg.dc * 100).toFixed(1);
+      const dropPctSav = analysis.delta.savings ? Math.abs(analysis.delta.savings * 100).toFixed(1) : '0';
+      const investSaved = finalPkg.invest - analysis.new.invest;
+      summary.innerHTML =
+        `<strong>Cấu hình Mới:</strong> AC <strong>${fmtNum(acVal,1)} kW</strong> · DC <strong>${fmtNum(dcVal,2)} kWp</strong> · Pin <strong>${fmtNum(pinVal,1)} kWh</strong>` +
+        `<br>📉 Giảm DC <strong>−${dropPctDc}%</strong> · 📉 Giảm tiết kiệm <strong>−${dropPctSav}%</strong> · ` +
+        `💰 Tiết kiệm vốn: <strong style="color:#16a34a;">${fmtVND(investSaved)}</strong> ` +
+        `· ⏱️ Payback mới: <strong>${analysis.new.payback.toFixed(2)} năm</strong>`;
+    }
+    // Hiện nút Revert nếu đã apply
+    const btnRevert = document.getElementById('ds-btn-revert');
+    if (btnRevert) {
+      btnRevert.style.display = window._dsApplied ? 'inline-flex' : 'none';
+    }
+    // Reset status
+    const status = document.getElementById('ds-apply-status');
+    if (status) status.innerHTML = '';
+  }
+}
+
+// Wrapper: nút "Phân tích" → mode='manual'
+function _ds_runAnalysis() { _ds_runAnalysisWithMode('manual'); }
+// Wrapper: nút "Sweet Spot" → mode='sweetspot'
+function _ds_applySweetSpot() { _ds_runAnalysisWithMode('sweetspot'); }
+
+function _ds_clear() {
+  document.getElementById('ds-ac').value = '';
+  document.getElementById('ds-dc').value = '';
+  document.getElementById('ds-pin').value = '';
+  window._dsLastNewCfg = null;
+  const c = document.getElementById('ds-analysis-container');
+  if (c) c.innerHTML = '<div class="ds-empty">📋 Nhập <strong>AC mới</strong> hoặc <strong>DC mới</strong> bên trên rồi bấm "Phân tích Downsizing" để xem so sánh chi tiết với gói Final.</div>';
+  const az = document.getElementById('ds-apply-zone');
+  if (az) az.style.display = 'none';
+}
+
+// ★ Áp dụng cấu hình Mới vào gói Final
+function _ds_applyToFinal() {
+  const newCfg = window._dsLastNewCfg;
+  if (!newCfg) {
+    if (typeof showToast === 'function') showToast('⚠️ Vui lòng phân tích trước khi áp dụng.', 'warn', 3000);
+    return;
+  }
+
+  // Backup gói Final ban đầu (chỉ backup lần đầu, không ghi đè)
+  if (!window._dsBackupFinalPkg) {
+    window._dsBackupFinalPkg = {
+      ac: window._lastFinalPkg.ac,
+      dc: window._lastFinalPkg.dc,
+      pin: window._lastFinalPkg.pin,
+      panels: window._lastFinalPkg.panels
+    };
+  }
+
+  // ★ STAGE 1: Ánh xạ ngược vào ô tech-*-manual ở Section 6A nhưng CHƯA trigger calculate downstream.
+  // Thay vào đó, kích hoạt nút "Áp dụng cuối cùng" trong 6A (highlight) cho user xác nhận.
+  const techDcEl  = document.getElementById('tech-dc-manual');
+  const techAcEl  = document.getElementById('tech-ac-manual');
+  const techPanEl = document.getElementById('tech-panels-manual');
+  const techPinEl = document.getElementById('tech-pin-manual');
+
+  // Set value với format thousands nếu có ts-money/ts-num attached
+  if (techDcEl)  { techDcEl.value  = newCfg.dc.toFixed(2);  techDcEl.dataset.numericValue  = String(newCfg.dc); }
+  if (techAcEl)  { techAcEl.value  = newCfg.ac.toFixed(2);  techAcEl.dataset.numericValue  = String(newCfg.ac); }
+  if (techPanEl) { techPanEl.value = '';                     techPanEl.dataset.numericValue = ''; }
+  if (techPinEl) { techPinEl.value = newCfg.pin.toFixed(1); techPinEl.dataset.numericValue = String(newCfg.pin); }
+
+  window._dsPendingApply = true;   // ★ flag: có thay đổi 6A đang chờ user xác nhận
+  window._dsApplied = false;       // chưa thật sự apply downstream
+
+  // Cập nhật label các Auto: trong 6A để user thấy giá trị mới
+  if (typeof refreshTechAutoLabels === 'function') refreshTechAutoLabels();
+
+  // Hiển thị/Highlight nút "Áp dụng cuối cùng" trong Section 6A
+  const finalApplyBtn = document.getElementById('btn-final-apply');
+  if (finalApplyBtn) {
+    finalApplyBtn.style.display = 'inline-flex';
+    finalApplyBtn.classList.add('btn-pulse');
+    finalApplyBtn.disabled = false;
+  }
+  const finalApplyHint = document.getElementById('final-apply-hint');
+  if (finalApplyHint) {
+    finalApplyHint.style.display = 'block';
+    finalApplyHint.innerHTML =
+      '⏳ <strong>Đã ánh xạ cấu hình mới vào ô AC/DC/Pin bên trên.</strong> ' +
+      'Hãy bấm nút <strong style="color:#dc2626;">⚡ ÁP DỤNG CUỐI CÙNG</strong> để tính lại Chi phí, 13 KPI, Dòng tiền 30y và Báo cáo PDF.';
+  }
+
+  // Status xanh trong zone 6C
+  const status = document.getElementById('ds-apply-status');
+  if (status) {
+    status.innerHTML =
+      '<div class="ds-status-success">✅ <strong>Đã ánh xạ cấu hình giảm vào Mục 6A (Cấu hình kỹ thuật).</strong> ' +
+      'Cuộn lên xem nút <strong>⚡ ÁP DỤNG CUỐI CÙNG</strong> đang nhấp nháy. Bấm để chạy lại toàn bộ tính toán downstream.</div>';
+  }
+  const btnRevert = document.getElementById('ds-btn-revert');
+  if (btnRevert) btnRevert.style.display = 'inline-flex';
+
+  if (typeof showToast === 'function') {
+    showToast('✅ Đã ánh xạ vào 6A. Bấm "ÁP DỤNG CUỐI CÙNG" để chạy lại tính toán.', 'success', 5000);
+  }
+
+  // Cuộn lên Mục 6A để user thấy nút Áp dụng cuối cùng
+  setTimeout(() => {
+    const target = finalApplyBtn || document.querySelector('.sub-section h3');
+    if (target) {
+      const sec = target.closest ? target.closest('.section') || target : target;
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 400);
+}
+
+// ★ STAGE 2: User bấm "Áp dụng cuối cùng" trong Section 6A — chạy calculate()
+function _final_applyToDownstream() {
+  // Chỉ chạy khi có pending apply hoặc user đã edit tay vào ô 6A
+  window._dsApplied = true;
+  window._dsPendingApply = false;
+
+  const finalApplyBtn = document.getElementById('btn-final-apply');
+  if (finalApplyBtn) {
+    finalApplyBtn.classList.remove('btn-pulse');
+    finalApplyBtn.disabled = true;
+    finalApplyBtn.innerHTML = '✅ ĐÃ ÁP DỤNG';
+  }
+  const finalApplyHint = document.getElementById('final-apply-hint');
+  if (finalApplyHint) {
+    finalApplyHint.innerHTML = '✅ <strong>Cấu hình đã được áp dụng.</strong> Toàn bộ Chi phí, KPI, Dòng tiền, Báo cáo PDF đã tính lại theo cấu hình mới.';
+    finalApplyHint.style.background = '#d1fae5';
+    finalApplyHint.style.borderLeftColor = '#16a34a';
+    finalApplyHint.style.color = '#065f46';
+  }
+
+  if (typeof calculate === 'function') calculate();
+
+  if (typeof showToast === 'function') {
+    showToast('⚡ Đã chạy lại tính toán downstream với cấu hình mới.', 'success', 4000);
+  }
+
+  // Cuộn xuống Mục 10 (KPI) để user thấy kết quả
+  setTimeout(() => {
+    const kpiSection = document.querySelector('#kpi-container');
+    if (kpiSection) {
+      const target = kpiSection.closest('.section') || kpiSection;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 500);
+}
+
+// ↩️ Hoàn tác — phục hồi gói Final ban đầu (xoá manual override)
+function _ds_revertFinal() {
+  const techDcEl  = document.getElementById('tech-dc-manual');
+  const techAcEl  = document.getElementById('tech-ac-manual');
+  const techPanEl = document.getElementById('tech-panels-manual');
+  const techPinEl = document.getElementById('tech-pin-manual');
+  if (techDcEl)  techDcEl.value  = '';
+  if (techAcEl)  techAcEl.value  = '';
+  if (techPanEl) techPanEl.value = '';
+  if (techPinEl) techPinEl.value = '';
+
+  window._dsApplied = false;
+  window._dsBackupFinalPkg = null;
+
+  if (typeof calculate === 'function') calculate();
+
+  const status = document.getElementById('ds-apply-status');
+  if (status) {
+    status.innerHTML = '<div class="ds-status-info">↩️ <strong>Đã hoàn tác.</strong> Gói Final đã được khôi phục về cấu hình ban đầu (auto theo nhu cầu).</div>';
+  }
+  const btnRevert = document.getElementById('ds-btn-revert');
+  if (btnRevert) btnRevert.style.display = 'none';
+
+  if (typeof showToast === 'function') showToast('↩️ Đã hoàn tác về gói Final ban đầu.', 'info', 3500);
+}
+
+// Bind events sau khi DOM ready
+(function setupDownsizingHandlers() {
+  const btnAnalyze = document.getElementById('ds-btn-analyze');
+  const btnSweet   = document.getElementById('ds-btn-sweet');
+  const btnClear   = document.getElementById('ds-btn-clear');
+  const btnApply   = document.getElementById('ds-btn-apply');
+  const btnRevert  = document.getElementById('ds-btn-revert');
+  const dsAc  = document.getElementById('ds-ac');
+  const dsDc  = document.getElementById('ds-dc');
+  const dsPin = document.getElementById('ds-pin');
+
+  if (btnAnalyze) btnAnalyze.addEventListener('click', _ds_runAnalysis);
+  if (btnSweet)   btnSweet.addEventListener('click', _ds_applySweetSpot);
+  if (btnClear)   btnClear.addEventListener('click', _ds_clear);
+  if (btnApply)   btnApply.addEventListener('click', _ds_applyToFinal);
+  if (btnRevert)  btnRevert.addEventListener('click', _ds_revertFinal);
+
+  // Khi user gõ AC → tự xoá DC để chỉ dùng AC làm input chủ
+  if (dsAc) dsAc.addEventListener('input', () => {
+    if (dsDc && dsDc.value !== '') dsDc.value = '';
+  });
+  if (dsDc) dsDc.addEventListener('input', () => {
+    if (dsAc && dsAc.value !== '') dsAc.value = '';
+  });
+  // Enter trong bất kỳ input nào → trigger analyze
+  [dsAc, dsDc, dsPin].forEach(el => {
+    if (el) el.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); _ds_runAnalysis(); }
+    });
+  });
+})();
+
+// ============================================================
+// ★ RESET FINAL APPLY BUTTON khi user chỉnh sửa tech-* inputs ở 6A
+// Sau khi user bấm "ÁP DỤNG CUỐI CÙNG" → button đổi thành "ĐÃ ÁP DỤNG" (disabled).
+// Nếu user xoá/sửa giá trị trong AC/DC/Pin/Panels/ILR → button reset về trạng thái
+// "ÁP DỤNG CUỐI CÙNG" (enabled, có pulse) để user biết phải bấm lại.
+// ============================================================
+(function setupFinalApplyResetOnEdit() {
+  const techIds = ['tech-ac-manual','tech-dc-manual','tech-panels-manual','tech-pin-manual','tech-ilr-manual'];
+  const resetFinalApplyButton = () => {
+    const btn  = document.getElementById('btn-final-apply');
+    const hint = document.getElementById('final-apply-hint');
+    if (!btn) return;
+    // Chỉ reset nếu đang ở trạng thái "Đã áp dụng" — tránh trigger lúc page mới load
+    if (btn.disabled || btn.innerHTML.indexOf('ĐÃ ÁP DỤNG') !== -1) {
+      btn.disabled = false;
+      btn.innerHTML = '⚡ ÁP DỤNG CUỐI CÙNG';
+      btn.classList.add('btn-pulse');
+      if (hint) {
+        hint.style.display = 'block';
+        hint.style.background = '';
+        hint.style.borderLeftColor = '';
+        hint.style.color = '';
+        hint.innerHTML = '✏️ <strong>Bạn vừa chỉnh sửa cấu hình kỹ thuật.</strong> ' +
+                         'Bấm lại nút <strong style="color:#dc2626;">⚡ ÁP DỤNG CUỐI CÙNG</strong> để cập nhật Chi phí, KPI, Dòng tiền và Báo cáo PDF.';
+      }
+      window._dsApplied = false;  // mark as not yet applied (state changed)
+    }
+  };
+  techIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', resetFinalApplyButton);
+    el.addEventListener('change', resetFinalApplyButton);
+  });
+})();
+
+// ============================================================
+// ZALO UNLOCK FLOW (v3) - Mật khẩu "phat" + Giới hạn theo SỐ LƯỢT CHỈNH SỬA input
+// (Thay thế cơ chế 2 phút cũ bằng cơ chế đếm số lượt chỉnh sửa input).
+// Ngưỡng với điện 1 pha sinh hoạt:
+//   - Submode "Đã có hoá đơn"    (bill-block-hoadon): 6 lượt  → F5, khoá lại
+//   - Submode "Chưa có hoá đơn"  (bill-block-dodien): 5 lượt  → F5, khoá lại
+// ============================================================
+const UNLOCK_KEY = 'solar_unlocked_v3';
+const UNLOCK_PASSWORD = 'phat';
+const LOCK_THRESHOLDS = { hoadon: 3, dodien: 3 };  // ★ Đồng nhất 3 lượt cho mọi loại điện
+let zaloOpened = false;
+// Bộ đếm lượt chỉnh sửa input cho từng submode (chỉ hoạt động khi đã mở khoá)
+let inputChangeCounts = { hoadon: 0, dodien: 0 };
+
+function isUnlocked() {
+  try { return localStorage.getItem(UNLOCK_KEY) === 'yes'; } catch (e) { return false; }
+}
+
+function setUnlocked() {
+  try { localStorage.setItem(UNLOCK_KEY, 'yes'); } catch (e) {}
+}
+
+function applyUnlockState() {
+  if (!isUnlocked()) return;
+  document.querySelectorAll('.section-locked').forEach(s => {
+    s.classList.remove('section-locked');
+    const overlay = s.querySelector('.lock-overlay');
+    const inner = s.querySelector('.locked-content');
+    if (overlay) overlay.remove();
+    if (inner) {
+      // Đưa nội dung ra khỏi .locked-content wrapper
+      while (inner.firstChild) s.appendChild(inner.firstChild);
+      inner.remove();
+    }
+  });
+  // Re-render sau khi DOM thay đổi
+  calculate();
+  // Cập nhật hiển thị bộ đếm lượt còn lại
+  updateLockCounterDisplay();
+}
+
+function updateLockCounterDisplay() {
+  const timerEl = document.getElementById('unlock-timer');
+  const timerText = document.getElementById('timer-text');
+  if (!timerEl || !timerText) return;
+  if (!isUnlocked()) {
+    timerEl.classList.remove('show');
+    return;
+  }
+  timerEl.classList.add('show');
+  const current = inputChangeCounts[billMode] || 0;
+  const threshold = LOCK_THRESHOLDS[billMode] || 0;
+  const remaining = Math.max(0, threshold - current);
+  timerText.textContent = remaining;
+  // Đổi màu khi gần hết: ≤2 lượt cuối = nền cam cảnh báo
+  if (remaining <= 2) {
+    timerEl.style.background = '#f59e0b';
+  } else {
+    timerEl.style.background = '';
+  }
+}
+
+function onInputChangeInSubmode(submodeKey, inputEl) {
+  if (!isUnlocked()) return;  // Chỉ đếm sau khi đã mở khoá
+
+  // ★ FIX: Chỉ tăng counter khi user RE-EDIT (sửa lại 1 ô đã nhập), KHÔNG đếm lần đầu nhập
+  // Track via dataset.everEdited: lần đầu blur có value → mark là 'first'
+  // Lần thứ 2 trở đi nếu giá trị thay đổi → mới counter +1
+  if (inputEl) {
+    const prevSeen = inputEl.dataset.everEdited === 'yes';
+    if (!prevSeen) {
+      inputEl.dataset.everEdited = 'yes';
+      inputEl.dataset.lastValue = inputEl.value || '';
+      // Lần đầu nhập: KHÔNG tăng counter
+      return;
+    }
+    // Đã từng nhập trước đó — kiểm tra value có thay đổi không
+    const lastVal = inputEl.dataset.lastValue || '';
+    if (inputEl.value === lastVal) return;  // Không đổi gì → không đếm
+    inputEl.dataset.lastValue = inputEl.value || '';
+  }
+
+  inputChangeCounts[submodeKey] = (inputChangeCounts[submodeKey] || 0) + 1;
+  updateLockCounterDisplay();
+  // Đạt ngưỡng → xoá unlock + F5
+  if (inputChangeCounts[submodeKey] >= LOCK_THRESHOLDS[submodeKey]) {
+    try { localStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+    setTimeout(() => location.reload(), 180);
+  }
+}
+
+function openZaloModal() {
+  document.getElementById('zaloModal').classList.add('show');
+  zaloOpened = false;
+  const passInput = document.getElementById('zalo-pass-input');
+  const errMsg = document.getElementById('zalo-error-msg');
+  if (passInput) passInput.value = '';
+  if (errMsg) { errMsg.classList.remove('show'); errMsg.textContent = ''; }
+}
+
+function closeZaloModal() {
+  document.getElementById('zaloModal').classList.remove('show');
+}
+
+function markZaloOpened() {
+  zaloOpened = true;
+}
+
+// ============================================================
+// ★ PAYMENT METHOD HANDLER — Phương thức thanh toán (Mục 10)
+// (UI UPDATE 2026): Đã bỏ clipboard copy + toast. Nút giờ chỉ
+//   tracking analytics rồi để link <a target="_blank"> mở Zalo.
+// ============================================================
+function openZaloPayment(method, evt) {
+  // Track analytics (best-effort, không chặn flow)
+  try {
+    if (typeof window.trackEvent === 'function') {
+      window.trackEvent('payment_method_click', {
+        method: method,
+        page: '1pha'
+      });
+    }
+  } catch (e) { /* nuốt lỗi để không chặn flow */ }
+  // Để link <a target="_blank"> tự mở Zalo (không preventDefault)
+  return true;
+}
+
+// (REMOVED) showPaymentToast — không còn dùng do bỏ clipboard copy
+
+function showUnlockError(msg) {
+  const errMsg = document.getElementById('zalo-error-msg');
+  if (!errMsg) return;
+  errMsg.textContent = msg;
+  errMsg.classList.add('show');
+}
+
+function showUnlockToast() {
+  const t = document.createElement('div');
+  t.className = 'unlock-toast';
+  t.textContent = '✅ Đã mở khoá!';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+function confirmUnlock() {
+  // Bắt buộc phải click nút Zalo TRƯỚC
+  if (!zaloOpened) {
+    showUnlockError('⚠️ Bạn cần BẤM NÚT ZALO ở trên TRƯỚC, rồi mới nhập mật khẩu.');
+    return;
+  }
+  // Kiểm tra mật khẩu
+  const passInput = document.getElementById('zalo-pass-input');
+  const pass = (passInput?.value || '').trim().toLowerCase();
+  if (!pass) {
+    showUnlockError('⚠️ Vui lòng nhập mật khẩu nhận được từ Zalo.');
+    return;
+  }
+  if (pass !== UNLOCK_PASSWORD) {
+    showUnlockError('❌ Mật khẩu không đúng. Vui lòng nhắn Zalo chúng tôi để nhận mật khẩu chính xác.');
+    return;
+  }
+  // Mở khoá + reset bộ đếm lượt
+  setUnlocked();
+  inputChangeCounts = { hoadon: 0, dodien: 0 };
+  closeZaloModal();
+  applyUnlockState();
+  // Toast xanh sau 0.2s
+  setTimeout(() => showUnlockToast(), 200);
+}
+
+// Enter key trong ô pass = Đăng nhập
+document.getElementById('zalo-pass-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); confirmUnlock(); }
+});
+// Đóng modal khi click backdrop
+document.getElementById('zaloModal').addEventListener('click', (e) => {
+  if (e.target.id === 'zaloModal') closeZaloModal();
+});
+
+// Apply unlock state khi page load (nếu phiên còn hạn)
+applyUnlockState();
+
+// Attach listeners cho tính toán & cập nhật kết quả
+document.querySelectorAll('.input-blue, .cost-edit-input').forEach(el => {
+  el.addEventListener('input', calculate);
+  el.addEventListener('change', calculate);
+});
+
+// ============================================================
+// ★ FIX BUG: 2-WAY SYNC giữa nh-dayRatio (Section 1 newhouse) ↔ dayRatio (Section 2 thói quen SDĐ)
+//   Trong mode newhouse, UI có 2 input dayRatio cùng tồn tại:
+//     - nh-dayRatio (đơn vị %): Section "Nhà mới xây" → dùng cho phân tách kWh/tháng
+//     - dayRatio (đơn vị 0-1): Section "Thói quen SDĐ" → hiển thị "Tỷ lệ chiều tối"
+//   Bug: User đổi 1 cái thì cái kia không update → out-nightRatio stale.
+//   Fix: 2-way sync — khi user đổi 1 input, update cái còn lại tự động.
+// ============================================================
+(function setupNewhouseDayRatioSync1pha() {
+  const nhEl = document.getElementById('nh-dayRatio');
+  const nhNightEl = document.getElementById('nh-nightRatio');
+  const drEl = document.getElementById('dayRatio');
+  if (!nhEl || !drEl) return;
+
+  function getCurrentMode() {
+    const activeBtn = document.querySelector('.mode-btn[data-billmode].active, .mode-btn[data-billmode][aria-pressed="true"]');
+    if (activeBtn) return activeBtn.dataset.billmode;
+    return window.currentBillMode || null;
+  }
+
+  function syncFromNhToDr() {
+    const v = parseFloat(nhEl.value);
+    if (isFinite(v) && v >= 0 && v <= 100) {
+      drEl.value = (v / 100).toFixed(2);
+      if (nhNightEl) nhNightEl.value = String(100 - v);
+    }
+  }
+
+  function syncFromDrToNh() {
+    if (getCurrentMode() !== 'newhouse') return;
+    const v = parseFloat(drEl.value);
+    if (isFinite(v) && v >= 0 && v <= 1) {
+      const pct = Math.round(v * 100);
+      nhEl.value = String(pct);
+      if (nhNightEl) nhNightEl.value = String(100 - pct);
+    }
+  }
+
+  nhEl.addEventListener('input', syncFromNhToDr);
+  nhEl.addEventListener('change', syncFromNhToDr);
+  drEl.addEventListener('input', syncFromDrToNh);
+  drEl.addEventListener('change', syncFromDrToNh);
+
+  // Initial sync khi vào mode newhouse: wrap setBillMode
+  const orig = window.setBillMode;
+  if (typeof orig === 'function') {
+    window.setBillMode = function(mode) {
+      const result = orig(mode);
+      if (mode === 'newhouse') syncFromNhToDr();
+      return result;
+    };
+  }
+})();
+
+// ============================================================
+// ĐẾM LƯỢT CHỈNH SỬA INPUT trong 2 submode của mục "Thông tin tiêu thụ điện"
+// Event 'change' chỉ fire khi user hoàn tất chỉnh sửa (blur/enter với value thay đổi).
+// Khớp với spec: "cứ xoá rồi nhập mới lại là tính 1 lần"
+// ============================================================
+(function attachSubmodeCounters() {
+  const blockHoadon = document.getElementById('bill-block-hoadon');
+  if (blockHoadon) {
+    blockHoadon.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => onInputChangeInSubmode('hoadon', inp));
+    });
+  }
+  const blockDodien = document.getElementById('bill-block-dodien');
+  if (blockDodien) {
+    blockDodien.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('change', () => onInputChangeInSubmode('dodien', inp));
+    });
+  }
+  // Section 7 (Chi phí) đã CỐ ĐỊNH — không track input nữa
+})();
+
+// ★ BESS-V2: Pin input listener — thay slider %
+const pinKwhInputEl = document.getElementById('pinKwhInput');
+if (pinKwhInputEl) {
+  pinKwhInputEl.addEventListener('input', (e) => {
+    setPinKwh(e.target.value);
+  });
+  pinKwhInputEl.addEventListener('change', (e) => {
+    setPinKwh(e.target.value);
+  });
+}
+// Bill-coverage slider (6 nút nhảy nhanh: 30/40/50/70/90/100)
+document.querySelectorAll('#bill-coverage-slider .bill-cov-btn').forEach(btn => {
+  btn.addEventListener('click', () => setBillCoverage(btn.dataset.pct));
+});
+// Bill-coverage SLIDER LIÊN TỤC (1% step, 30-100)
+const billCovRange = document.getElementById('bill-coverage-range');
+if (billCovRange) {
+  billCovRange.addEventListener('input', (e) => setBillCoverage(e.target.value));
+}
+
+// ============================================================
+// DROPDOWN PSH & ILR: auto-set input khi đổi preset
+// ============================================================
+const PSH_PRESETS = { 'nam-bo': 5.0, 'nam-trung-bo': 5.4, 'tay-nguyen': 4.8, 'trung-bo': 4.3, 'bac-bo': 3.8 };
+const PIN_TYPE_PRESETS = {
+  'lfp-elite': 22,       // ★ MỚI: 8000 cycles ≈ 22 năm
+  'lfp-premium': 18,
+  'lfp-standard': 15,
+  'lfp-budget': 12,
+  'li-ion': 10
+};
+
+const regionSel  = document.getElementById('region');
+const pinTypeSel = document.getElementById('pinType');
+const sunHoursInp = document.getElementById('sunHours');
+const pinReplaceYearInp = document.getElementById('pinReplaceYear');
+const prSelectEl = document.getElementById('prSelect');
+const prCustomInp = document.getElementById('prCustom');
+const techIlrManualInp = document.getElementById('tech-ilr-manual');
+
+if (regionSel) {
+  regionSel.addEventListener('change', (e) => {
+    if (PSH_PRESETS[e.target.value] !== undefined) {
+      sunHoursInp.value = PSH_PRESETS[e.target.value];
+      calculate();
+    }
+  });
+}
+// ★ PR dropdown → auto-fill PR custom value
+if (prSelectEl) {
+  prSelectEl.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val !== 'custom' && prCustomInp) {
+      prCustomInp.value = parseFloat(val);
+    }
+    calculate();
+  });
+}
+if (prCustomInp) {
+  prCustomInp.addEventListener('input', () => {
+    if (prSelectEl) prSelectEl.value = 'custom';
+    calculate();
+  });
+}
+// ★ FIX 2026-05: Last-Edited triangle DC ↔ AC ↔ ILR (Q2)
+// Mỗi ô khi user gõ:
+//   1. Ghi timestamp lastEdit
+//   2. Recompute ô cũ nhất
+//   3. Gọi calculate() để rerender
+if (techIlrManualInp) {
+  techIlrManualInp.addEventListener('input', () => {
+    if (!triangleState.syncing) recordTriangleEdit('ilr');
+    recomputeTriangle('ilr');
+    calculate();
+  });
+}
+const techAcManualInp = document.getElementById('tech-ac-manual');
+if (techAcManualInp) {
+  techAcManualInp.addEventListener('input', () => {
+    if (!triangleState.syncing) recordTriangleEdit('ac');
+    recomputeTriangle('ac');
+    calculate();
+  });
+  // Khi user blur khỏi AC → snap về biến tần chuẩn (Q4)
+  techAcManualInp.addEventListener('blur', () => {
+    const ac = parseFloat(techAcManualInp.value);
+    const dcEl = document.getElementById('tech-dc-manual');
+    const ilrEl = document.getElementById('tech-ilr-manual');
+    const dc = parseFloat(dcEl ? dcEl.value : 0);
+    const ilrTarget = parseFloat(ilrEl ? ilrEl.value : 1.2);
+    if (!(ac > 0 && dc > 0 && ilrTarget > 0)) return;
+    const snapResult = snapACByILRTarget(dc, ilrTarget, '1pha');
+    if (snapResult && snapResult.ac > 0 && Math.abs(snapResult.ac - ac) > 0.01) {
+      triangleState.syncing = true;
+      try {
+        techAcManualInp.value = snapResult.ac;
+        // Sau snap AC → recompute DC theo AC mới (giữ ILR)
+        if (dcEl) dcEl.value = (snapResult.ac * ilrTarget).toFixed(2);
+      } finally {
+        triangleState.syncing = false;
+      }
+      recordTriangleEdit('ac');
+      showSnapToast(snapResult);
+      calculate();
+    }
+  });
+}
+const techDcManualInp = document.getElementById('tech-dc-manual');
+if (techDcManualInp) {
+  techDcManualInp.addEventListener('input', () => {
+    if (!triangleState.syncing) recordTriangleEdit('dc');
+    recomputeTriangle('dc');
+    calculate();
+  });
+}
+// ★ FIX 2026-05: Wire toggle Advanced cho ô Số tấm panel
+const panelsToggleEl = document.getElementById('panels-advanced-toggle');
+if (panelsToggleEl) {
+  panelsToggleEl.addEventListener('click', togglePanelsAdvanced);
+}
+// ★ FIX 2026-05: tech-pin-manual nay sync 2 chiều với pinKwhInput
+//   Trước: chỉ gọi calculate(), không sync → 2 ô lệch giá trị
+//   Sau: gọi setPinKwhEverywhere để cập nhật userPinKwh + sync ô Mục 5
+const techPinManualInp = document.getElementById('tech-pin-manual');
+if (techPinManualInp) {
+  techPinManualInp.addEventListener('input', (e) => {
+    setPinKwhEverywhere(e.target.value, 'tech');
+  });
+}
+if (pinTypeSel) {
+  pinTypeSel.addEventListener('change', (e) => {
+    if (PIN_TYPE_PRESETS[e.target.value] !== undefined) {
+      pinReplaceYearInp.value = PIN_TYPE_PRESETS[e.target.value];
+      calculate();
+    }
+  });
+}
+// Khi user gõ tay vào input → dropdown tự đổi về "custom"
+if (sunHoursInp) {
+  sunHoursInp.addEventListener('input', () => {
+    if (regionSel) regionSel.value = 'custom';
+  });
+}
+if (pinReplaceYearInp) {
+  pinReplaceYearInp.addEventListener('input', () => {
+    if (pinTypeSel) pinTypeSel.value = 'custom';
+  });
+}
+
+// ============================================================
+// ★ MỚI (YC #2): RTE PIN HANDLERS — 4 nút preset + ô input custom 2-chiều
+//   - Click nút preset → fill input + active button + calc
+//   - Edit input → bỏ active tất cả nút (custom mode) + calc
+//   - Validate: < 0.85 → error; > 0.97 → warning "không thực tế"
+// ============================================================
+(function setupRteSelector() {
+  const rteInput = document.getElementById('rte');
+  const rteCurVal = document.getElementById('rte-cur-val');
+  const rteHintMsg = document.getElementById('rte-hint-msg');
+  const rteBtns = document.querySelectorAll('#rte-presets .rte-preset-btn');
+  if (!rteInput || rteBtns.length === 0) return;
+
+  function updateRteUI(value, fromBtn) {
+    const v = parseFloat(value);
+    if (!isFinite(v)) return;
+    // Update badge
+    if (rteCurVal) rteCurVal.textContent = (v * 100).toFixed(0) + '%';
+    // Update active state of buttons
+    rteBtns.forEach(b => {
+      const btnVal = parseFloat(b.dataset.rte);
+      b.classList.toggle('active', Math.abs(btnVal - v) < 0.005);
+    });
+    // Validate + warn
+    rteInput.classList.remove('rte-warn', 'rte-error');
+    if (rteHintMsg) rteHintMsg.classList.remove('rte-hint-warn', 'rte-hint-err');
+    if (v < 0.85) {
+      rteInput.classList.add('rte-error');
+      if (rteHintMsg) {
+        rteHintMsg.classList.add('rte-hint-err');
+        rteHintMsg.innerHTML = '❌ <strong>RTE quá thấp</strong> (< 85%). Pin Lithium thực tế đạt 88-97%. Đề nghị nhập lại.';
+      }
+    } else if (v > 0.97) {
+      rteInput.classList.add('rte-warn');
+      if (rteHintMsg) {
+        rteHintMsg.classList.add('rte-hint-warn');
+        rteHintMsg.innerHTML = '⚠️ <strong>RTE > 97% là không thực tế</strong> — pin Lithium tốt nhất cũng chỉ đạt 96-97%. Khuyến nghị giữ ≤ 0.97.';
+      }
+    } else if (rteHintMsg) {
+      rteHintMsg.innerHTML = '💡 <strong>Pin Lithium:</strong> Phổ thông 0.88-0.92 · Tiêu chuẩn 0.92-0.95 · Cao cấp Tier-1 0.95-0.97. Mặc định <strong>0.95</strong> theo chuẩn NREL/PVsyst.';
+    }
+  }
+
+  // Click preset → fill input
+  rteBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = parseFloat(btn.dataset.rte);
+      if (!isFinite(v)) return;
+      rteInput.value = v.toFixed(2);
+      updateRteUI(v, true);
+      calculate();
+    });
+  });
+
+  // Edit input → bỏ active tất cả nút (mode custom) + recompute UI + calculate
+  rteInput.addEventListener('input', () => {
+    const v = parseFloat(rteInput.value);
+    if (isFinite(v)) updateRteUI(v, false);
+    if (typeof calculate === 'function') calculate();
+  });
+
+  // Init
+  updateRteUI(parseFloat(rteInput.value) || 0.95, false);
+})();
+
+// ============================================================
+// ★ MỚI: PANEL SELECTOR HANDLERS — 6 preset công suất × diện tích + custom
+//   - Click preset → fill cả wattPanel + panelArea + active button + calc
+//   - Edit input nào (watt hoặc area) → bỏ active tất cả (custom mode) + calc
+// ============================================================
+(function setupPanelSelector() {
+  const wattInput = document.getElementById('wattPanel');
+  const areaInput = document.getElementById('panelArea');
+  const curVal = document.getElementById('panel-cur-val');
+  const btns = document.querySelectorAll('#panel-presets .panel-preset-btn');
+  if (!wattInput || !areaInput || btns.length === 0) return;
+
+  function updateUI(watt, area) {
+    if (curVal) curVal.textContent = watt + 'W · ' + parseFloat(area).toFixed(2) + ' m²';
+    btns.forEach(b => {
+      const w = parseFloat(b.dataset.watt);
+      const a = parseFloat(b.dataset.area);
+      const matchWatt = Math.abs(w - watt) < 0.5;
+      const matchArea = Math.abs(a - area) < 0.05;
+      b.classList.toggle('active', matchWatt && matchArea);
+    });
+  }
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const w = parseFloat(btn.dataset.watt);
+      const a = parseFloat(btn.dataset.area);
+      if (!isFinite(w) || !isFinite(a)) return;
+      wattInput.value = String(w);
+      areaInput.value = a.toFixed(2);
+      updateUI(w, a);
+      if (typeof calculate === 'function') calculate();
+    });
+  });
+
+  function onCustomEdit() {
+    const w = parseFloat(wattInput.value);
+    const a = parseFloat(areaInput.value);
+    if (isFinite(w) && isFinite(a)) updateUI(w, a);
+    if (typeof calculate === 'function') calculate();
+  }
+  wattInput.addEventListener('input', onCustomEdit);
+  areaInput.addEventListener('input', onCustomEdit);
+
+  // Init
+  updateUI(parseFloat(wattInput.value) || 550, parseFloat(areaInput.value) || 2.20);
+})();
+
+// ★ Setup thousands separator cho TẤT CẢ input VND/số lớn (dấu chấm phân cách)
+// Mark các input VND bằng class ts-money trước khi setup
+[
+  'bill1','bill2','bill3',                    // hoá đơn VND
+  'dgPV','dgPin'                              // đơn giá VND
+  // 'inv-kp-manual','inv-cp-manual' đã chuyển thành hidden input — không cần ts-money
+].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.classList.add('ts-money');
+});
+if (typeof setupThousandsSeparators === 'function') setupThousandsSeparators();
+
+// ============================================================
+// (REMOVED) Inject nút "Tiếp tục ⬇️" — đã bỏ theo yêu cầu UI 2026
+//   Lý do: gây ồn UI, user đã có scroll mượt thông qua các nút Zalo CTA
+//   và breadcrumb Mục số. Section quá nhiều → nút Tiếp tục thừa.
+// ============================================================
+
+// ★ FIX 2026-05: Sync ban đầu để tech-pin-manual cũng nhận giá trị mặc định
+//   Đảm bảo 2 ô input pin có cùng giá trị ngay từ lần load đầu tiên
+//   (tránh tech-pin-manual blank trong khi pinKwhInput đã có giá trị)
+const _initialPinEl = document.getElementById('pinKwhInput');
+if (_initialPinEl) {
+  const _initialPin = parseFloat(_initialPinEl.value) || 0;
+  setPinKwhEverywhere(_initialPin, 'system');
+} else {
+  calculate();
+}
+// ★ FIX 2026-05: Inject icon ↺ vào mỗi ô override trong Section 6A
+if (typeof injectResetIcons === 'function') injectResetIcons();
+// Initialize tooltips for technical terms
+if (typeof initTooltips === 'function') initTooltips();
+
+// ============================================================
+// TOAST khi user override input kỹ thuật (7A) — fire on blur
+// ============================================================
+const techOverrideLabels = {
+  'tech-ac-manual':     'AC (biến tần)',
+  'tech-dc-manual':     'DC (công suất tấm pin)',
+  'tech-panels-manual': 'số tấm pin',
+  'tech-pin-manual':    'pin lưu trữ'
+};
+Object.keys(techOverrideLabels).forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('blur', () => {
+    const v = parseFloat(el.value);
+    if (isFinite(v) && v > 0) {
+      if (typeof showToast === 'function')
+        showToast(`🔧 Đã ghi đè <strong>${techOverrideLabels[id]}</strong> bằng giá trị <strong>${v}</strong>. Xoá ô để quay lại tự động.`, 'info', 3500);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
